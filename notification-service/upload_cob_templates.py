@@ -25,7 +25,8 @@ e.g. "http://localhost:8080"). Before sending anything the script prints it and 
 
 By default the templates are read from sourceData/cob_email_templates_final.csv next to this script.
 The CSV holds the 39 emails of the COB notification matrix v0.3 (COB-NTF-002 to COB-NTF-040; COB-NTF-001 is
-in-app only). Template names match the defaults in onboarding's application.yaml, and every {{variable}} is a
+in-app only), plus COB-NTF-024A (cob-ntf-024a-signatory-activation: a new signatory's activation link, in the
+024 layout). Existing names come back 409 and are skipped, so re-running after adding a row creates only the new one. Template names match the defaults in onboarding's application.yaml, and every {{variable}} is a
 field the onboarding service sends (its dto/notification/*EmailData classes).
 """
 import argparse
