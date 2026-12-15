@@ -56,6 +56,12 @@ public class MigrationUserRoleStep implements MigrationStep {
         return 4;
     }
 
+
+    @Override
+    public java.util.List<StepOption> options() {
+        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true));
+    }
+
     @Override
     public String title() {
         return "Create " + MigrationRoleSettings.ROLE_NAME + " per CIF";

@@ -2,30 +2,45 @@ package io.visionbank.usermigration.runner;
 
 import io.visionbank.usermigration.db.DestinationDb;
 import io.visionbank.usermigration.db.DryRunCsvSink;
+import io.visionbank.usermigration.db.SafetyPreflight;
 import io.visionbank.usermigration.steps.MigrationStep;
 import io.visionbank.usermigration.steps.StepContext;
+import io.visionbank.usermigration.steps.StepOption;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Runs the selected steps in chronological order and stops at the first failure (later steps depend on
- * earlier ones). Usage: {@code --steps=all} or {@code --steps=1,3,5}, optionally {@code --dry-run} (writes nothing to the DBs; exports every row that would be
- * written to CSV files, one per table, in {@code --dry-run-dir=<folder>}, default {@code dry-run-output/<timestamp>}).
- * With no {@code --steps}, nothing runs and the step list is printed.
+ * Main flow. With no {@code --steps} it shows an interactive menu:
+ * <pre>
+ *   1) check the source DB connection     2) check the destination DB connections
+ *   3) dry run (nothing written; rows exported as CSV)     4) actual run
+ * </pre>
+ * Options 3 and 4 ask which steps to run and for the input files those steps need.
+ * With {@code --steps=all|1,3} (optionally {@code --dry-run}, {@code --dry-run-dir=<folder>}) it runs those steps
+ * without the menu; {@code --check-connections} only checks the connections.
+ * <p>
+ * Before ANY run (menu or command line) the connections are checked and the login-privilege preflight is
+ * verified; nothing starts if either fails. Steps run in order and stop at the first failure.
  */
 @Slf4j
 @Component
@@ -34,24 +49,191 @@ public class MigrationRunner implements ApplicationRunner {
 
     private final List<MigrationStep> steps;
     private final List<DestinationDb> destinations;
+    private final ConnectionCheck connections;
+    private final SafetyPreflight safety;
+    private final Prompter prompter;
 
     /** {@code destinations} receives every DestinationDb bean (entitlements and identity). */
-    public MigrationRunner(List<MigrationStep> steps, List<DestinationDb> destinations) {
+    public MigrationRunner(List<MigrationStep> steps, List<DestinationDb> destinations, ConnectionCheck connections,
+                           SafetyPreflight safety, Prompter prompter) {
         this.steps = steps.stream().sorted(Comparator.comparingInt(MigrationStep::order)).toList();
         this.destinations = destinations;
+        this.connections = connections;
+        this.safety = safety;
+        this.prompter = prompter;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        List<String> option = args.getOptionValues("steps");
-        if (option == null || option.isEmpty()) {
-            log.info("No --steps given, nothing was run. Use --steps=all or --steps=<numbers>, optionally --dry-run.\n{}",
-                    describeSteps());
+        if (args.containsOption("check-connections")) {
+            if (!connections.checkAll(true)) {
+                throw new IllegalStateException("Connection check failed.");
+            }
             return;
         }
+        List<String> option = args.getOptionValues("steps");
+        if (option != null && !option.isEmpty()) {
+            execute(parseSelection(option), args.containsOption("dry-run"), args);
+            return;
+        }
+        menu(args);
+    }
 
-        Set<Integer> selected = parseSelection(option);
-        boolean dryRun = args.containsOption("dry-run");
+    // ---- menu --------------------------------------------------------------------------------------------
+
+    private void menu(ApplicationArguments args) {
+        while (true) {
+            System.out.println("""
+
+                    ===== User migration =====
+                     1) Check DB connection: source (legacy MSSQL)
+                     2) Check DB connection: destination (entitlements + identity)
+                     3) Dry run (writes nothing, exports the rows as CSV files for review)
+                     4) Actual run (writes to the destination databases)
+                     0) Exit""");
+            String choice = prompter.ask("Choose an option: ");
+            if (choice == null) {
+                System.out.println("No input, exiting.");
+                return;
+            }
+            try {
+                switch (choice.toLowerCase(Locale.ROOT)) {
+                    case "1" -> connections.checkSource();
+                    case "2" -> connections.checkDestinations(true);
+                    case "3" -> guidedRun(true, args);
+                    case "4" -> actualRun(args);
+                    case "0", "q", "quit", "exit" -> {
+                        return;
+                    }
+                    default -> System.out.println("Please enter 0, 1, 2, 3 or 4.");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("\nStopped: " + describe(e));
+                System.out.println("Nothing further was run. You can fix the problem and choose again.");
+            }
+        }
+    }
+
+    /** Dry run: asks which steps to run and for their input files, then runs. Nothing is written. */
+    private void guidedRun(boolean dryRun, ApplicationArguments args) {
+        System.out.println("\nSteps:");
+        steps.forEach(s -> System.out.println("  " + s.order() + ". " + s.title() + (s.implemented() ? "" : " (not built yet)")));
+        String answer = prompter.ask("Steps to run, e.g. 2,5 or all [all]: ");
+        if (answer == null) {
+            return;
+        }
+        Set<Integer> selected = parseSelection(List.of(answer.isBlank() ? "all" : answer));
+
+        Map<String, String> extra = new LinkedHashMap<>();
+        for (MigrationStep step : steps) {
+            if (selected.contains(step.order()) && step.implemented() && !collectOptions(step, args, extra)) {
+                return;
+            }
+        }
+        execute(selected, dryRun, withOptions(args, extra));
+    }
+
+    /**
+     * Actual run: the steps are sub-options, done strictly in order. A step can only be started once every
+     * earlier (built) step has completed in this session. A finished step may be re-run (steps are idempotent).
+     */
+    private void actualRun(ApplicationArguments args) {
+        Set<Integer> done = new HashSet<>();
+        while (true) {
+            Integer next = steps.stream().filter(s -> s.implemented() && !done.contains(s.order()))
+                    .map(MigrationStep::order).findFirst().orElse(null);
+            System.out.println("\n===== Actual run: writes to the destination databases =====");
+            for (MigrationStep s : steps) {
+                String state = !s.implemented() ? "not built yet"
+                        : done.contains(s.order()) ? "done"
+                        : s.order() == next ? "NEXT" : "locked (finish earlier steps first)";
+                System.out.println(" " + s.order() + ") " + s.title() + "  [" + state + "]");
+            }
+            System.out.println(" 0) Back");
+            if (next == null) {
+                System.out.println("All built steps are done.");
+            }
+            String choice = prompter.ask("Choose a step: ");
+            if (choice == null || choice.equals("0") || choice.equalsIgnoreCase("back")) {
+                return;
+            }
+            MigrationStep step = steps.stream().filter(s -> String.valueOf(s.order()).equals(choice)).findFirst().orElse(null);
+            if (step == null) {
+                System.out.println("Please enter one of the step numbers shown, or 0.");
+                continue;
+            }
+            if (!step.implemented()) {
+                System.out.println("Step " + step.order() + " is not built yet.");
+                continue;
+            }
+            if (!done.contains(step.order()) && next != null && step.order() != next) {
+                System.out.println("Step " + step.order() + " is locked. Step " + next + " has to be completed first.");
+                continue;
+            }
+            try {
+                Map<String, String> extra = new LinkedHashMap<>();
+                if (!collectOptions(step, args, extra)) {
+                    continue;
+                }
+                System.out.println("\nACTUAL RUN of step " + step.order() + " (" + step.title()
+                        + "): this WRITES to the entitlements and identity databases.");
+                String yes = prompter.ask("Type 'yes' to continue, anything else cancels: ");
+                if (yes == null || !yes.equalsIgnoreCase("yes")) {
+                    System.out.println("Cancelled, nothing was run.");
+                    continue;
+                }
+                execute(Set.of(step.order()), false, withOptions(args, extra));
+                done.add(step.order());
+            } catch (RuntimeException e) {
+                System.out.println("\nStopped: " + describe(e));
+                System.out.println("Step " + step.order() + " is not marked done. Fix the problem and choose it again.");
+            }
+        }
+    }
+
+    /** Prompts for the step's input files into {@code extra}. Returns false if the user should go back. */
+    private boolean collectOptions(MigrationStep step, ApplicationArguments args, Map<String, String> extra) {
+        for (StepOption o : step.options()) {
+            if (args.containsOption(o.getName()) || extra.containsKey(o.getName())) {
+                continue;
+            }
+            String value = prompter.ask("Step " + step.order() + ": " + o.getDescription()
+                    + (o.isRequired() ? "" : " [blank to skip]") + "\n  path: ");
+            if (value == null) {
+                return false;
+            }
+            if (value.isBlank()) {
+                if (o.isRequired()) {
+                    System.out.println("This file is required for step " + step.order() + ". Going back.");
+                    return false;
+                }
+                continue;
+            }
+            if (!Files.isRegularFile(Path.of(value))) {
+                System.out.println("File not found: " + value + ". Going back.");
+                return false;
+            }
+            extra.put(o.getName(), value);
+        }
+        return true;
+    }
+
+    private static ApplicationArguments withOptions(ApplicationArguments args, Map<String, String> extra) {
+        List<String> all = new ArrayList<>(Arrays.asList(args.getSourceArgs()));
+        extra.forEach((k, v) -> all.add("--" + k + "=" + v));
+        return new DefaultApplicationArguments(all.toArray(new String[0]));
+    }
+
+    // ---- running -----------------------------------------------------------------------------------------
+
+    private void execute(Set<Integer> selected, boolean dryRun, ApplicationArguments args) {
+        // Before any migration starts: both databases must be reachable and usable, and the logins safe.
+        System.out.println("\nChecking database connections before starting...");
+        if (!connections.checkAll(!dryRun)) {
+            throw new IllegalStateException("Connection check failed, nothing was run. Fix the problems above.");
+        }
+        safety.verify();
+
         DryRunCsvSink sink = null;
         if (dryRun) {
             Path dir = Path.of(args.containsOption("dry-run-dir") ? args.getOptionValues("dry-run-dir").get(0)
@@ -69,24 +251,30 @@ public class MigrationRunner implements ApplicationRunner {
             if (!selected.contains(step.order())) {
                 continue;
             }
+            if (!step.implemented()) {
+                log.warn("Skipping step {} ({}): not built yet", step.order(), step.title());
+                continue;
+            }
             log.info("=== Step {}: {} ===", step.order(), step.title());
             try {
                 step.run(new StepContext(dryRun, args));
             } catch (RuntimeException e) {
                 throw new IllegalStateException("Stopped at step " + step.order() + " (" + step.title()
-                        + "); later steps were NOT run. Fix and rerun: steps are idempotent.", e);
+                        + "); later steps were NOT run. Fix and rerun: steps are idempotent. Cause: " + describe(e), e);
             }
             log.info("=== Step {} done ===", step.order());
         }
         if (sink != null) {
             sink.logSummary();
         }
+        System.out.println(dryRun ? "\nDry run finished. Nothing was written to the databases."
+                : "\nActual run finished.");
     }
 
     private Set<Integer> parseSelection(List<String> option) {
         Set<Integer> all = steps.stream().map(MigrationStep::order).collect(Collectors.toSet());
         Set<String> tokens = option.stream()
-                .flatMap(v -> Arrays.stream(v.split(",")))
+                .flatMap(v -> Arrays.stream(v.split("[,\\s]+")))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
@@ -99,17 +287,38 @@ public class MigrationRunner implements ApplicationRunner {
             try {
                 n = Integer.parseInt(t);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Bad --steps value '" + t + "'. Use 'all' or numbers.\n" + describeSteps());
+                throw new IllegalArgumentException("Bad steps value '" + t + "'. Use 'all' or numbers.\n" + describeSteps());
             }
             if (!all.contains(n)) {
                 throw new IllegalArgumentException("Unknown step " + n + ".\n" + describeSteps());
             }
             selected.add(n);
         }
+        if (selected.isEmpty()) {
+            throw new IllegalArgumentException("No steps selected.\n" + describeSteps());
+        }
         return selected;
     }
 
     private String describeSteps() {
         return steps.stream().map(s -> "  " + s.order() + ". " + s.title()).collect(Collectors.joining("\n"));
+    }
+
+    /** The exception's own message plus its root cause, first lines only. */
+    private static String describe(Throwable e) {
+        String own = first(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        if (root == e || root.getMessage() == null) {
+            return own;
+        }
+        return own + " (cause: " + first(root.getMessage()) + ")";
+    }
+
+    private static String first(String s) {
+        String line = s.split("\\R", 2)[0];
+        return line.length() > 300 ? line.substring(0, 300) + "..." : line;
     }
 }

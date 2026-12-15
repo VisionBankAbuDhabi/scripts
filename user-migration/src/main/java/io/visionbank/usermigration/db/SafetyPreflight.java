@@ -2,17 +2,13 @@ package io.visionbank.usermigration.db;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs before anything else and aborts if either DB login is more powerful than the migration needs:
+ * Called before every migration run (dry or actual) and aborts if either DB login is more powerful than the migration needs:
  * <ul>
  *   <li>source login must not be able to INSERT/UPDATE/DELETE/ALTER/CREATE anything;</li>
  *   <li>destination login must not be able to create objects, own tables or be superuser.</li>
@@ -20,8 +16,7 @@ import java.util.List;
  * This makes the "read-only source / no schema change on destination" rules hold even if code is wrong.
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
-public class SafetyPreflight implements ApplicationRunner {
+public class SafetyPreflight {
 
     private static final Logger log = LoggerFactory.getLogger(SafetyPreflight.class);
 
@@ -34,8 +29,8 @@ public class SafetyPreflight implements ApplicationRunner {
         this.destinations = destinations;
     }
 
-    @Override
-    public void run(ApplicationArguments args) {
+    /** Throws if a login is over-privileged. Called by the runner before any migration starts. */
+    public void verify() {
         List<String> violations = new ArrayList<>();
         checkSource(violations);
         destinations.forEach(d -> checkDestination(d, violations));

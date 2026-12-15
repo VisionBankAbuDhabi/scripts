@@ -127,6 +127,13 @@ public class UsersStep implements MigrationStep {
         return 5;
     }
 
+
+    @Override
+    public java.util.List<StepOption> options() {
+        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true),
+                new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true));
+    }
+
     @Override
     public String title() {
         return "Migrate users and role assignment";

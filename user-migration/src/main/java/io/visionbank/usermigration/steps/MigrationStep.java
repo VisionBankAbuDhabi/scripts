@@ -13,4 +13,14 @@ public interface MigrationStep {
     String title();
 
     void run(StepContext context);
+
+    /** The command-line options this step reads, so the menu can ask for them. */
+    default java.util.List<StepOption> options() {
+        return java.util.List.of();
+    }
+
+    /** False for steps that are only placeholders; they are skipped. */
+    default boolean implemented() {
+        return true;
+    }
 }

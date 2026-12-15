@@ -9,9 +9,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.Locale;
 
 /**
@@ -26,10 +24,13 @@ public class ConfirmTargets implements ApplicationRunner {
     private final DataSource source;
     private final DataSource entitlements;
     private final DataSource identity;
+    private final Prompter prompter;
 
     public ConfirmTargets(@Qualifier("sourceDataSource") DataSource source,
                           @Qualifier("entitlementsDataSource") DataSource entitlements,
-                          @Qualifier("identityDataSource") DataSource identity) {
+                          @Qualifier("identityDataSource") DataSource identity,
+                          Prompter prompter) {
+        this.prompter = prompter;
         this.source = source;
         this.entitlements = entitlements;
         this.identity = identity;
@@ -40,10 +41,7 @@ public class ConfirmTargets implements ApplicationRunner {
         System.out.println("Source       (read-only)  : " + redact(url(source)));
         System.out.println("Entitlements (data writes): " + redact(url(entitlements)));
         System.out.println("Identity     (data writes): " + redact(url(identity)));
-        System.out.print("Are you sure you want to run the script on these databases? [y/N] ");
-        System.out.flush();
-
-        String answer = new BufferedReader(new InputStreamReader(System.in)).readLine();
+        String answer = prompter.ask("Are you sure you want to run the script on these databases? [y/N] ");
         String a = answer == null ? "" : answer.trim().toLowerCase(Locale.ROOT);
         if (!a.equals("y") && !a.equals("yes")) {
             System.err.println("Aborted. Update BOPORTAL_DB_URL (source), MIGRATION_ENTITLEMENTS_DB_URL and/or "

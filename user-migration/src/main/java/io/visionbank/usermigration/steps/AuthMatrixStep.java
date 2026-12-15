@@ -12,6 +12,11 @@ public class AuthMatrixStep implements MigrationStep {
     }
 
     @Override
+    public boolean implemented() {
+        return false;
+    }
+
+    @Override
     public String title() {
         return "Map auth-matrix";
     }

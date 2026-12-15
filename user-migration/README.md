@@ -42,6 +42,27 @@ JAVA_HOME=$(/usr/libexec/java_home -v 17) ./gradlew clean build
 
 ## Run
 
+### The menu (recommended)
+
+Run it with no `--steps` and it asks what to do. Use the jar or `--console=plain` so the prompts show correctly:
+
+```bash
+./gradlew --console=plain bootRun
+# or: java -jar build/libs/user-migration-0.0.1-SNAPSHOT.jar
+```
+
+```
+ 1) Check DB connection: source (legacy MSSQL)
+ 2) Check DB connection: destination (entitlements + identity)
+ 3) Dry run (writes nothing, exports the rows as CSV files for review)
+ 4) Actual run (writes to the destination databases)
+ 0) Exit
+```
+
+Options 1 and 2 report the connection (database, login, server version), read access to every legacy table used, INSERT/UPDATE access on every destination table and USAGE on the user-id sequence. Option 3 asks which steps to run and for their input files. Option 4 opens a sub-menu with one entry per step, done strictly in order: only the next unfinished step can be started (later ones show as locked), each step asks for its own input files and a typed `yes`, and a failed step stays the next one. Progress is tracked for the current session only; steps are idempotent, so after a restart you can redo earlier ones. Before **any** run, from the menu or the command line, both databases are checked again and the run is refused if a check fails or a login is over-privileged. `--check-connections` runs only the checks.
+
+### Command line
+
 Always start with `--dry-run`, then run for real. Examples (step inputs are options):
 
 ```bash

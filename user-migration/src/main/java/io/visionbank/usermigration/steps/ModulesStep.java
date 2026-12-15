@@ -38,6 +38,12 @@ public class ModulesStep implements MigrationStep {
         return 1;
     }
 
+
+    @Override
+    public java.util.List<StepOption> options() {
+        return java.util.List.of(new StepOption("modules-file", "Modules file (.csv/.xlsx, Module entity columns)", true));
+    }
+
     @Override
     public String title() {
         return "Populate modules (VB 2.0)";

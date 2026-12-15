@@ -14,6 +14,7 @@ Hard rules (enforced in code, see `db/`):
 ---
 
 ## 0. Before anything runs
+- [ ] Start the app with no `--steps` (menu) and run **1) check source** and **2) check destination**: all lines must say ok before any dry or actual run (they are also re-checked automatically before every run)
 
 - [ ] New Postgres schema is final and deployed (by the schema owner, not by this tool)
 - [ ] Source login is `db_datareader` only (read replica/snapshot if available)
