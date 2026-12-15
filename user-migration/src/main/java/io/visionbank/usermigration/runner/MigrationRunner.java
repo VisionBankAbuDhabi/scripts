@@ -28,6 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Main flow. With no {@code --steps} it shows an interactive menu:
@@ -191,30 +192,44 @@ public class MigrationRunner implements ApplicationRunner {
         }
     }
 
-    /** Prompts for the step's input files into {@code extra}. Returns false if the user should go back. */
+    /** Input files always live in the samples/ folder. */
+    private static final Path SAMPLES = Path.of("samples");
+
+    /**
+     * Finds the step's input files in samples/ (by fixed name, .csv or .xlsx) and asks the user to confirm them.
+     * Returns false if the user should go back (missing required file, or not confirmed).
+     */
     private boolean collectOptions(MigrationStep step, ApplicationArguments args, Map<String, String> extra) {
+        Map<String, Path> found = new LinkedHashMap<>();
         for (StepOption o : step.options()) {
             if (args.containsOption(o.getName()) || extra.containsKey(o.getName())) {
                 continue;
             }
-            String value = prompter.ask("Step " + step.order() + ": " + o.getDescription()
-                    + (o.isRequired() ? "" : " [blank to skip]") + "\n  path: ");
-            if (value == null) {
-                return false;
-            }
-            if (value.isBlank()) {
+            Path file = Stream.of(".csv", ".xlsx").map(ext -> SAMPLES.resolve(o.getSampleName() + ext))
+                    .filter(Files::isRegularFile).findFirst().orElse(null);
+            if (file == null) {
                 if (o.isRequired()) {
-                    System.out.println("This file is required for step " + step.order() + ". Going back.");
+                    System.out.println("Step " + step.order() + " needs " + SAMPLES.resolve(o.getSampleName() + ".csv")
+                            + " (or .xlsx): " + o.getDescription() + ". Put it there and choose again.");
                     return false;
                 }
+                System.out.println("Step " + step.order() + ": optional " + SAMPLES.resolve(o.getSampleName() + ".csv")
+                        + " not found, skipping it.");
                 continue;
             }
-            if (!Files.isRegularFile(Path.of(value))) {
-                System.out.println("File not found: " + value + ". Going back.");
-                return false;
-            }
-            extra.put(o.getName(), value);
+            found.put(o.getName(), file);
         }
+        if (found.isEmpty()) {
+            return true;
+        }
+        System.out.println("\nStep " + step.order() + " will read:");
+        found.forEach((name, file) -> System.out.println("  " + file.toAbsolutePath()));
+        String ok = prompter.ask("Use these files? [Y/n]: ");
+        if (ok == null || (!ok.isBlank() && !ok.equalsIgnoreCase("y") && !ok.equalsIgnoreCase("yes"))) {
+            System.out.println("Not confirmed. Going back.");
+            return false;
+        }
+        found.forEach((name, file) -> extra.put(name, file.toString()));
         return true;
     }
 

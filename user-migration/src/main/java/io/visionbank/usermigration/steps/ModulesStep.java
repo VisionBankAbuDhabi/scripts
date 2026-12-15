@@ -41,7 +41,7 @@ public class ModulesStep implements MigrationStep {
 
     @Override
     public java.util.List<StepOption> options() {
-        return java.util.List.of(new StepOption("modules-file", "Modules file (.csv/.xlsx, Module entity columns)", true));
+        return java.util.List.of(new StepOption("modules-file", "Modules file (.csv/.xlsx, Module entity columns)", true, "modules"));
     }
 
     @Override

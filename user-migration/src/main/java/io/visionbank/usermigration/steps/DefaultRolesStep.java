@@ -62,8 +62,8 @@ public class DefaultRolesStep implements MigrationStep {
 
     @Override
     public java.util.List<StepOption> options() {
-        return java.util.List.of(new StepOption("roles-file", "Default roles file (.csv/.xlsx)", false),
-                new StepOption("role-permissions-file", "Role permissions file (.csv/.xlsx)", false));
+        return java.util.List.of(new StepOption("roles-file", "Default roles file (.csv/.xlsx)", false, "roles"),
+                new StepOption("role-permissions-file", "Role permissions file (.csv/.xlsx)", false, "role-permissions"));
     }
 
     @Override

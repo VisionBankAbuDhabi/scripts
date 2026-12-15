@@ -130,8 +130,8 @@ public class UsersStep implements MigrationStep {
 
     @Override
     public java.util.List<StepOption> options() {
-        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true),
-                new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true));
+        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true, "cifs"),
+                new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true, "module-map"));
     }
 
     @Override

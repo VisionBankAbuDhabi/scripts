@@ -49,7 +49,7 @@ public class BankLimitsStep implements MigrationStep {
 
     @Override
     public java.util.List<StepOption> options() {
-        return java.util.List.of(new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true));
+        return java.util.List.of(new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true, "module-map"));
     }
 
     @Override
