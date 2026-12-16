@@ -34,3 +34,18 @@ python3 notification-service/upload_templates.py --header "Authorization: Bearer
 - 201 = created, 409 = already exists (skipped), anything else = failed. Safe to re-run.
 - The CSV `id` column is ignored; the service generates the UUID.
 - Exit code is 1 if any template failed.
+
+## notification-service/upload_cob_templates.py
+
+Standalone copy of `upload_templates.py` (same options, logs and outcomes) for the 39 COB (Corporate Onboarding) emails
+COB-NTF-002 to COB-NTF-040 of the COB notification matrix v0.3. It has its own `BASE_URL` key and reads
+`notification-service/sourceData/cob_email_templates_final.csv` by default.
+
+- Template names are the defaults in onboarding's `application.yaml` (`onboarding.notification.templates.*`).
+- Every `{{variable}}` is a field the onboarding service sends (`dto/notification/*EmailData`, plus
+  `recipientName` / `recipientFirstName` / `recipientLastName`). Rename one only together with the service.
+
+```bash
+python3 notification-service/upload_cob_templates.py --dry-run
+python3 notification-service/upload_cob_templates.py --header "Authorization: Bearer <token>"
+```
