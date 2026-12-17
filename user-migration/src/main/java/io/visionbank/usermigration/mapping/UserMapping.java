@@ -37,9 +37,9 @@ public final class UserMapping {
 
     // ---- ids ---------------------------------------------------------------------------------------------
 
-    /** The new customer_ref: derived from the legacy user id so reruns and multi-CIF users resolve to one row. */
+    /** The new customer_ref: a copy of the legacy user id, so reruns and multi-CIF users resolve to one row. */
     public static UUID customerRef(UUID legacyUserId) {
-        return UUID.nameUUIDFromBytes(("customer:" + legacyUserId).getBytes(StandardCharsets.UTF_8));
+        return legacyUserId;
     }
 
     // ---- validation --------------------------------------------------------------------------------------

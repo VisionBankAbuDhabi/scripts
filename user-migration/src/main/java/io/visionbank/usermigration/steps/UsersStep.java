@@ -55,7 +55,7 @@ import java.util.stream.Collectors;
  * <p>Per CIF: find the legacy customer by {@code CUS_CUSTOMER.rim_no}, then its users through
  * {@code ENT_USER_CUSTOMER}. Then, per user:
  * <ul>
- *   <li><b>identity DB:</b> one {@code customer_identity} (customer_ref derived from the legacy user id, readable
+ *   <li><b>identity DB:</b> one {@code customer_identity} (customer_ref = the legacy user id, readable
  *       user_id from the service's sequence) and one {@code membership} per (cif, user). Passwords, TOTP, passkeys
  *       and devices are not migrated: users get an activation link;</li>
  *   <li><b>entitlements DB:</b> one {@code user_app_role} (ENT_USER.is_super_admin = true gives the default CSA role,
