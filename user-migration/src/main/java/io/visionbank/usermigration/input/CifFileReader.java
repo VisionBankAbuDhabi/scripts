@@ -29,7 +29,7 @@ public final class CifFileReader {
 
     static List<String> parse(List<TabularRow> rows) {
         if (rows.isEmpty()) {
-            throw new IllegalArgumentException("The CIF file has no data rows");
+            return List.of();   // an empty list is allowed: the steps then use every customer of the legacy table
         }
         List<String> errors = new ArrayList<>();
         checkHeaders(rows, Set.of("cif"), Set.of("cif"), errors);

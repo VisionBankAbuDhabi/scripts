@@ -147,7 +147,7 @@ Same as B1 but pointing at the real database. It still writes nothing.
 
 This is the biggest one. It has its own detailed guide: [user-migration/RUNBOOK.md](user-migration/RUNBOOK.md). The short version:
 
-**What you need:** the VPN connected; Java 17; the file `user-migration/.env` filled in by the owner (3 databases: the old MSSQL, and the new entitlements and identity databases); and the input files in `user-migration/source-of-truth/` (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, `nationality-master`). Ask the owner to confirm those files are the **final** ones, in particular the list of customers in `cifs`.
+**What you need:** the VPN connected; Java 17; the file `user-migration/.env` filled in by the owner (3 databases: the old MSSQL, and the new entitlements and identity databases); and the input files in `user-migration/source-of-truth/` (`modules`, `module-map`, `roles`, `role-permissions`, `nationality-master`, and optionally `cifs`). Ask the owner to confirm those files are the **final** ones. The `cifs` file is the list of customers to migrate: if it is missing or has no rows, the program migrates **every** customer in the old system, so confirm with the owner which you want.
 
 ### C1. Practice run on your own computer (new databases are temporary, the old system is only read)
 

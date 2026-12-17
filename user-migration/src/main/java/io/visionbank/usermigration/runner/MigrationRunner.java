@@ -216,7 +216,7 @@ public class MigrationRunner implements ApplicationRunner {
                     return false;
                 }
                 System.out.println("Step " + step.order() + ": optional " + SOURCE_OF_TRUTH.resolve(o.getSampleName() + ".csv")
-                        + " not found, skipping it.");
+                        + " not found, skipping it. (" + o.getDescription() + ")");
                 continue;
             }
             found.put(o.getName(), file);

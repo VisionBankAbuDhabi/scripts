@@ -40,11 +40,14 @@ public class MigrationUserRoleStep implements MigrationStep {
     private final NewRoleModulePermissionRepository permissions;
     private final NewModuleRepository modules;
     private final PlatformTransactionManager transactionManager;
+    private final io.visionbank.usermigration.source.repository.LegacyCustomerLookup customers;
 
-    public MigrationUserRoleStep(NewAppRoleRepository roles,
+    public MigrationUserRoleStep(io.visionbank.usermigration.source.repository.LegacyCustomerLookup customers,
+                                 NewAppRoleRepository roles,
                                  NewRoleModulePermissionRepository permissions,
                                  NewModuleRepository modules,
                                  @Qualifier("entitlementsTransactionManager") PlatformTransactionManager transactionManager) {
+        this.customers = customers;
         this.roles = roles;
         this.permissions = permissions;
         this.modules = modules;
@@ -59,7 +62,7 @@ public class MigrationUserRoleStep implements MigrationStep {
 
     @Override
     public java.util.List<StepOption> options() {
-        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true, "cifs"));
+        return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif). Optional: if missing or empty, ALL customers of the legacy CUS_CUSTOMER table are used", false, "cifs"));
     }
 
     @Override
@@ -69,9 +72,7 @@ public class MigrationUserRoleStep implements MigrationStep {
 
     @Override
     public void run(StepContext context) {
-        Path file = context.option("cifs-file").map(Path::of).orElseThrow(() -> new IllegalArgumentException(
-                "Step 4 needs --cifs-file=/path/to/cifs.csv (or .xlsx) with a single column 'cif'"));
-        List<String> cifs = CifFileReader.read(file);
+        List<String> cifs = CifSource.load(context, customers);
 
         Set<UUID> existingRoleIds = roles.findAllIds();
         if (!existingRoleIds.contains(MigrationRoleSettings.TEMPLATE_ROLE_ID)) {
@@ -106,9 +107,9 @@ public class MigrationUserRoleStep implements MigrationStep {
         }
 
         long existing = newRoles.stream().filter(r -> existingRoleIds.contains(r.getId())).count();
-        log.info("{} CIFs from {}: {} roles to create, {} already exist (will be updated); "
+        log.info("{} CIFs: {} roles to create, {} already exist (will be updated); "
                         + "{} live and active modules -> {} permission rows (permission {})",
-                cifs.size(), file, newRoles.size() - existing, existing, moduleIds.size(),
+                cifs.size(), newRoles.size() - existing, existing, moduleIds.size(),
                 newPermissions.size(), MigrationRoleSettings.PERMISSION_ALL);
 
         StepTransactions.run(context.isDryRun(), transactionManager, () -> {

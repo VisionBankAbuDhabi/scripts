@@ -53,7 +53,7 @@ Run: `--steps=2 --module-map-file=<legacy-to-new module map>`. Reads legacy `ENT
 
 ### 4. One `migrationUserRole` per CIF — entitlements DB
 - [ ] Steps 1 and 3 done (modules exist; template role `84ac05a7-8f06-4cef-9bbb-dd5bfd80783e` is in `app_role`)
-- [ ] CIF list prepared as a CSV/XLSX with one column `cif` (text, keep leading zeros); source of truth `TBD` (see `source-of-truth/cifs-template.csv`)
+- [ ] CIF list prepared as a CSV/XLSX with one column `cif`; **optional**: if the file is missing or has no rows, steps 4, 5 and 6 use ALL customers of the legacy `CUS_CUSTOMER` table (`rim_no`, not soft-deleted). Otherwise (text, keep leading zeros); source of truth `TBD` (see `source-of-truth/cifs-template.csv`)
 - [ ] Fixed values reviewed in `steps/MigrationRoleSettings.java`: name `migrationUserRole`, template role id, type `admin_user`, status `ACTIVE`, permission 7
 - [ ] Dry run: `--steps=4 --cifs-file=<f> --dry-run` shows roles to create and permission rows, writes nothing
 - [ ] Real run: same without `--dry-run`. Per CIF: one `app_role` row (id derived from cif + name), plus `role_module_permission` = 7 (view+initiate+approve) on every **live and active** module (`is_active` and not `is_deleted`)

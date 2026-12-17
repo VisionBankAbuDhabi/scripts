@@ -31,7 +31,7 @@ Tick every box. If one is missing, stop and ask the migration owner.
   | `modules.csv` (or `modules-template.csv`) | 1 |
   | `module-map.csv` | 2, 5 and 6 |
   | `roles.csv` and `role-permissions.csv` (or the `-template` versions) | 3 |
-  | `cifs.csv` (or `cifs-template.csv`) | 4, 5 and 6 |
+  | `cifs.csv` (or `cifs-template.csv`), **optional** | 4, 5 and 6 |
   | `nationality-master.csv` | 5 |
 
   Ask the owner to confirm these are the **final** files, not examples. The `cifs` file in particular must list

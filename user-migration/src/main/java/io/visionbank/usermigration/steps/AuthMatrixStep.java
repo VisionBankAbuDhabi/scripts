@@ -95,15 +95,13 @@ public class AuthMatrixStep implements MigrationStep {
     @Override
     public java.util.List<StepOption> options() {
         return java.util.List.of(
-                new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true, "cifs"),
+                new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif). Optional: if missing or empty, ALL customers of the legacy CUS_CUSTOMER table are used", false, "cifs"),
                 new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true, "module-map"));
     }
 
     @Override
     public void run(StepContext context) {
-        Path file = context.option("cifs-file").map(Path::of).orElseThrow(() -> new IllegalArgumentException(
-                "Step 6 needs --cifs-file=/path/to/cifs.csv (or .xlsx) with a single column 'cif'"));
-        List<String> cifs = CifFileReader.read(file);
+        List<String> cifs = CifSource.load(context, customers);
         Map<String, UUID> moduleMap = ModuleMaps.load(context, order(), modules);
 
         // Only modules with the authority matrix on, and only those that have a legacy module to read from.
