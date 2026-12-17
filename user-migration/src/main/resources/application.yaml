@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: user-migration
+  main:
+    web-application-type: none
+
+migration:
+  # SOURCE: legacy PoB MSSQL DB. Same env vars the transactions service uses for its onboarding datasource.
+  source:
+    datasource:
+      jdbc-url: ${BOPORTAL_DB_URL}
+      username: ${BOPORTAL_DB_USERNAME}
+      password: ${BOPORTAL_DB_PASSWORD}
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      read-only: true   # JDBC hint only; MSSQL ignores it. Real guard = db_datareader-only login + SafetyPreflight
+      maximum-pool-size: 4
+  # DESTINATION 1: new ENTITLEMENTS Postgres DB (modules, roles, permissions, limits, auth-matrix).
+  entitlements:
+    datasource:
+      jdbc-url: ${MIGRATION_ENTITLEMENTS_DB_URL}
+      username: ${MIGRATION_ENTITLEMENTS_DB_USERNAME}
+      password: ${MIGRATION_ENTITLEMENTS_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      maximum-pool-size: 4
+  # DESTINATION 2: new IDENTITY Postgres DB (users).
+  identity:
+    datasource:
+      jdbc-url: ${MIGRATION_IDENTITY_DB_URL}
+      username: ${MIGRATION_IDENTITY_DB_USERNAME}
+      password: ${MIGRATION_IDENTITY_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      maximum-pool-size: 4

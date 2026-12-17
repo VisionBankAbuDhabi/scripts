@@ -1,0 +1,6 @@
+"id","name","type","cif","template_role_id","status","is_active","is_deleted","created_at","updated_at","created_by","updated_by","deleted_by"
+"60fce82c-05b7-4940-bf7a-b2b5302f104b","corporate super admin","corporate_super_user",NULL,NULL,"ACTIVE",True,False,"2026-10-12 10:32:38.933451+00",NULL,"uat-setup",NULL,NULL
+"84ac05a7-8f06-4cef-9bbb-dd5bfd80783e","admin maker","admin_user",NULL,NULL,"ACTIVE",True,False,"2026-10-12 10:32:38.933451+00",NULL,"uat-setup",NULL,NULL
+"f5a9a4d2-6a20-4343-804d-15d8be0c68f9","admin checker","admin_user",NULL,NULL,"ACTIVE",True,False,"2026-10-12 10:32:38.933451+00",NULL,"uat-setup",NULL,NULL
+"90ae8d27-8d33-4eec-9d0c-ab2295f25905","finance maker","finance_user",NULL,NULL,"ACTIVE",True,False,"2026-10-12 10:32:38.933451+00",NULL,"uat-setup",NULL,NULL
+"94dad1d9-fa6b-41eb-b644-7ecf9b21bbc1","finance checker","finance_user",NULL,NULL,"ACTIVE",True,False,"2026-10-12 10:32:38.933451+00",NULL,"uat-setup",NULL,NULL
