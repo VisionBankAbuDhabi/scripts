@@ -2,6 +2,7 @@ package io.visionbank.preprod.filemanagement.runner;
 
 import io.visionbank.preprod.filemanagement.db.DestinationDb;
 import io.visionbank.preprod.filemanagement.input.FileSchemaCsvReader;
+import io.visionbank.preprod.filemanagement.output.DryRunCsv;
 import io.visionbank.preprod.filemanagement.input.PdfTemplateCsvReader;
 import io.visionbank.preprod.filemanagement.model.FileSchemaRow;
 import io.visionbank.preprod.filemanagement.model.PdfTemplateRow;
@@ -16,6 +17,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -55,6 +59,9 @@ public class LoadRunner implements ApplicationRunner {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, now(), now())
             ON CONFLICT DO NOTHING""";
 
+    /** --dry-run-dir=<folder> for the dry-run CSV files; default dry-run-output/<timestamp>. */
+    private Path dryRunDir;
+
     private final DestinationDb db;
     private final FileSchemaCsvReader schemaReader;
     private final PdfTemplateCsvReader templateReader;
@@ -74,6 +81,8 @@ public class LoadRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         Path schemasCsv = Path.of(option(args, "schemas-csv", DEFAULT_SCHEMAS_CSV));
         Path templatesCsv = Path.of(option(args, "templates-csv", DEFAULT_TEMPLATES_CSV));
+        String outDir = option(args, "dry-run-dir", null);
+        dryRunDir = outDir == null ? null : Path.of(outDir);
         if (args.containsOption("check-connection")) {
             if (!checkConnection()) {
                 throw new IllegalStateException("Connection check failed.");
@@ -178,14 +187,19 @@ public class LoadRunner implements ApplicationRunner {
         log.info("Read {} file schemas from {} and {} PDF templates from {}{}", schemas.size(), schemasCsv,
                 templates.size(), templatesCsv, dryRun ? " (DRY RUN: nothing will be written)" : "");
 
-        boolean ok = loadSchemas(schemas, dryRun);
-        ok &= loadTemplates(templates, dryRun);
+        DryRunCsv out = !dryRun ? null : new DryRunCsv(dryRunDir != null ? dryRunDir : Path.of("dry-run-output",
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))));
+        boolean ok = loadSchemas(schemas, dryRun, out);
+        ok &= loadTemplates(templates, dryRun, out);
+        if (out != null) {
+            log.info("Dry-run CSV files are in {}", out.getDir().toAbsolutePath());
+        }
         if (!ok) {
             throw new IllegalStateException("Finished with conflicts or failures, see the log above.");
         }
     }
 
-    private boolean loadSchemas(List<FileSchemaRow> rows, boolean dryRun) {
+    private boolean loadSchemas(List<FileSchemaRow> rows, boolean dryRun, DryRunCsv out) {
         Map<UUID, String> existingById = existing("file_schemas");
         Map<String, UUID> existingByName = existingByName("file_schemas");
         int[] counts = new int[3];   // to insert, already present, conflicts
@@ -197,6 +211,12 @@ public class LoadRunner implements ApplicationRunner {
                 case NAME_CONFLICT -> counts[2]++;
             }
         }
+        if (out != null) {
+            String now = OffsetDateTime.now().toString();
+            out.write("file_schemas", List.of("id", "name", "description", "columns_json", "active", "created_at", "updated_at"),
+                    toInsert.stream().map(r -> java.util.Arrays.<Object>asList(r.getId(), r.getName(), r.getDescription(),
+                            r.getColumnsJson(), r.isActive(), now, now)).toList());
+        }
         if (!dryRun) {
             tx.executeWithoutResult(s -> toInsert.forEach(r -> db.update(INSERT_SCHEMA, r.getId(), r.getName(),
                     r.getDescription(), r.getColumnsJson(), r.isActive())));
@@ -204,7 +224,7 @@ public class LoadRunner implements ApplicationRunner {
         return summary("file_schemas", counts, dryRun);
     }
 
-    private boolean loadTemplates(List<PdfTemplateRow> rows, boolean dryRun) {
+    private boolean loadTemplates(List<PdfTemplateRow> rows, boolean dryRun, DryRunCsv out) {
         Map<UUID, String> existingById = existing("pdf_templates");
         Map<String, UUID> existingByName = existingByName("pdf_templates");
         int[] counts = new int[3];
@@ -215,6 +235,14 @@ public class LoadRunner implements ApplicationRunner {
                 case PRESENT -> counts[1]++;
                 case NAME_CONFLICT -> counts[2]++;
             }
+        }
+        if (out != null) {
+            String now = OffsetDateTime.now().toString();
+            out.write("pdf_templates", List.of("id", "name", "document_type", "jurisdiction", "version", "description",
+                            "template_content", "active", "created_at", "updated_at"),
+                    toInsert.stream().map(r -> java.util.Arrays.<Object>asList(r.getId(), r.getName(), r.getDocumentType(),
+                            r.getJurisdiction(), r.getVersion(), r.getDescription(), r.getTemplateContent(), r.isActive(),
+                            now, now)).toList());
         }
         if (!dryRun) {
             tx.executeWithoutResult(s -> toInsert.forEach(r -> db.update(INSERT_TEMPLATE, r.getId(), r.getName(),

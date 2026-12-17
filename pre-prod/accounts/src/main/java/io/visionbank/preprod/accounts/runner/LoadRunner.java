@@ -2,6 +2,7 @@ package io.visionbank.preprod.accounts.runner;
 
 import io.visionbank.preprod.accounts.db.DestinationDb;
 import io.visionbank.preprod.accounts.input.CsvReader;
+import io.visionbank.preprod.accounts.output.DryRunCsv;
 import io.visionbank.preprod.accounts.model.ColumnSpec;
 import io.visionbank.preprod.accounts.model.AccountTables;
 import io.visionbank.preprod.accounts.model.TableSpec;
@@ -16,7 +17,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,6 +54,9 @@ public class LoadRunner implements ApplicationRunner {
     private final CsvReader csv;
     private final TransactionTemplate tx;
     private final Prompter prompter;
+    /** --dry-run-dir=<folder> for the dry-run CSV files; default dry-run-output/<timestamp>. */
+    private Path dryRunDir;
+
     private final List<TableSpec> tables = AccountTables.all();
 
     public LoadRunner(DestinationDb db, CsvReader csv,
@@ -64,6 +72,8 @@ public class LoadRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         List<String> dir = args.getOptionValues("csv-dir");
         Path csvDir = Path.of(dir == null || dir.isEmpty() ? DEFAULT_CSV_DIR : dir.get(0));
+        List<String> outDir = args.getOptionValues("dry-run-dir");
+        dryRunDir = outDir == null || outDir.isEmpty() ? null : Path.of(outDir.get(0));
         if (args.containsOption("check-connection")) {
             if (!checkConnection()) {
                 throw new IllegalStateException("Connection check failed.");
@@ -171,8 +181,11 @@ public class LoadRunner implements ApplicationRunner {
             existing.put(t.getTable(), existingKeys(t));
         }
         requireForeignKeys(data, existing);
+        DryRunCsv out = null;
         if (dryRun) {
-            log.info("DRY RUN: nothing will be written");
+            log.info("DRY RUN: nothing will be written to the database; the rows go to CSV files instead");
+            out = new DryRunCsv(dryRunDir != null ? dryRunDir : Path.of("dry-run-output",
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))));
         }
 
         // 2. Load table by table (parents first).
@@ -188,6 +201,9 @@ public class LoadRunner implements ApplicationRunner {
                     log.info("  insert {} {}", t.getTable(), key(t, row));
                 }
             }
+            if (out != null) {
+                out.write(t.getTable(), exportColumns(t), exportRows(t, toInsert));
+            }
             if (!dryRun) {
                 String sql = insertSql(t);
                 tx.executeWithoutResult(s -> toInsert.forEach(row -> db.update(sql, params(t, row))));
@@ -195,6 +211,31 @@ public class LoadRunner implements ApplicationRunner {
             log.info("{}: {} {}, {} already present (skipped)", t.getTable(), toInsert.size(),
                     dryRun ? "would be inserted" : "inserted", present);
         }
+        if (out != null) {
+            log.info("Dry-run CSV files are in {}", out.getDir().toAbsolutePath());
+        }
+    }
+
+    /** The columns of the dry-run file: the copied ones, then created_at / updated_at when the DB sets them. */
+    private static List<String> exportColumns(TableSpec t) {
+        List<String> cols = t.getColumns().stream().map(ColumnSpec::getName).collect(Collectors.toCollection(ArrayList::new));
+        if (t.isAudited()) {
+            cols.add("created_at");
+            cols.add("updated_at");
+        }
+        return cols;
+    }
+
+    private static List<List<Object>> exportRows(TableSpec t, List<Map<String, Object>> rows) {
+        String now = OffsetDateTime.now().toString();
+        return rows.stream().map(row -> {
+            List<Object> values = new ArrayList<>(Arrays.asList(params(t, row)));
+            if (t.isAudited()) {
+                values.add(now);
+                values.add(now);
+            }
+            return values;
+        }).toList();
     }
 
     private static String insertSql(TableSpec t) {

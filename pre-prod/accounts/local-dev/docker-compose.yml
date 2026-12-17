@@ -1,0 +1,12 @@
+# LOCAL TEST ONLY: a throwaway Postgres standing in for the accounts database, so the dry run can be tried
+# without the real server. Not used by the app itself (the app never creates schema).
+services:
+  accounts-pg:
+    image: postgres:16
+    container_name: accounts-pg
+    environment:
+      POSTGRES_PASSWORD: postgres          # local admin, used only by the init script
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
