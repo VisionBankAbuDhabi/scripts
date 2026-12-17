@@ -121,10 +121,20 @@ public final class UserMapping {
         return blank(u.getEmail()) ? null : u.getEmail().trim().toLowerCase(Locale.ROOT);
     }
 
+    /** An Emirates ID: a value with no letters that starts with 784 (dashes and spaces allowed); else null. */
+    static String emiratesId(String nationalId) {
+        String v = trimmed(nationalId);
+        if (v == null || v.chars().anyMatch(Character::isLetter) || !v.startsWith("784")) {
+            return null;
+        }
+        return v;
+    }
+
     public static NewCustomerIdentity identity(LegacyUser u, UUID customerRef, byte[] userHandle, String userId,
                                                Map<String, String> nationalities) {
         // Passport details, when the legacy user has them, are the document: number (also the national id number),
-        // issue and expiry dates, and the nationality as the country's id. Missing ones fall back to the older fields.
+        // issue and expiry dates, and the nationality as the country's id. Without a passport number the national id
+        // number is the legacy national_id only if it is an Emirates ID. The legacy national_id_expiry is not used.
         String passportNo = trimmed(u.getPassportNo());
         String passportNationality = passportNationalityId(u, nationalities);
         boolean hasPassportNationality = !blank(u.getPassportNationality());
@@ -143,10 +153,10 @@ public final class UserMapping {
                 .lastName(trimmed(u.getLastName()))
                 .gender(gender(u.getGender()))
                 .documentNumber(passportNo)
-                .nationalIdNumber(passportNo != null ? passportNo : trimmed(u.getNationalId()))
+                .nationalIdNumber(passportNo != null ? passportNo : emiratesId(u.getNationalId()))
                 .nationality(hasPassportNationality ? passportNationality : trimmed(u.getNationalityId()))
                 .issueDate(u.getPassportIssueDate())
-                .expiryDate(u.getPassportExpiry() != null ? u.getPassportExpiry() : u.getNationalIdExpiry())
+                .expiryDate(u.getPassportExpiry())
                 .dateOfBirth(u.getDateOfBirth())
                 .build();
     }
