@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"lovCode":{"$numberInt":"1"},"parentCode":{"$numberInt":"1"}},"name":"idx_lov_parent"}],"uuid":"6e0164ea6f7942848f7c132ce4fb1be5","collectionName":"onboarding_lov_master","type":"collection"}

@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"107abbddc9f94bbdabea034babe6854c","collectionName":"ref_source_of_wealth_master","type":"collection"}

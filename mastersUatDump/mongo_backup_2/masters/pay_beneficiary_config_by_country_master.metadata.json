@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"032a1eef62fb40dc9de5b1d4c138d6d6","collectionName":"pay_beneficiary_config_by_country_master","type":"collection"}

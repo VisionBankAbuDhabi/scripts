@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"29fa688169284dde89259581e7e1d909","collectionName":"ref_fatca_exempt_bo_master","type":"collection"}
