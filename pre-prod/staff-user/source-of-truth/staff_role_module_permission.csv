@@ -1,0 +1,42 @@
+"id","role_id","module_id","permission","is_active","is_deleted","created_at","updated_at","created_by","updated_by","deleted_by"
+"0173d255-2ad0-4a9e-867f-d9d0d17c3718","6cfa35ec-4f8e-4d35-a346-d4165cabad27","2fd449b6-a6bf-47ef-a19b-c36e52eaa683",3,True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"0a4361d3-eaaa-48a1-9e9e-4ee13023bbd0","19acb190-9cf9-4d81-b550-6f67ecdc8178","18baaeb9-f398-43ff-8bf9-c9ecd5b3947c",3,True,False,"2026-10-20 06:13:41.730184+00","2026-10-20 06:13:41.730184+00","system",NULL,NULL
+"0cb76e82-c9e5-42b2-8017-ec551ac33dce","19acb190-9cf9-4d81-b550-6f67ecdc8178","e92f6ac7-8e9f-496f-bdf5-01bcd2c850c8",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"0f8902c0-0e10-4abc-ac25-9d3fbdcde42d","6cfa35ec-4f8e-4d35-a346-d4165cabad27","3166a190-9593-4640-a0de-24f66c87f6d0",3,True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"17c2fe0a-c102-4204-a6d0-3e453546638a","6cfa35ec-4f8e-4d35-a346-d4165cabad27","8990e988-978c-4db8-a448-1c9dbf7dc4e1",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"29133bd0-46ed-4cb0-a0cc-d360219a43d3","6cfa35ec-4f8e-4d35-a346-d4165cabad27","c094b9ae-6ef7-47d6-9bea-3869caa8060a",3,True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"2a5c8bc8-8502-47a9-8106-d860c57c125a","19acb190-9cf9-4d81-b550-6f67ecdc8178","36e7a54e-d73b-4d2c-9eb5-712907d8747a",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"2ec9f380-4ddc-42e9-b4b2-f84dfbd8c89c","19acb190-9cf9-4d81-b550-6f67ecdc8178","2d7dc420-324e-4403-9527-ff05341b648f",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"304bec75-7069-4e89-87e9-51c0b7cfd19e","6cfa35ec-4f8e-4d35-a346-d4165cabad27","b64bc0b8-78ec-4f1b-b51e-80fbfe1559ef",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"354f317d-8acc-456d-af98-82efb0e735d7","6cfa35ec-4f8e-4d35-a346-d4165cabad27","67f1820a-aea0-4178-b565-81f55dc72a1d",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"39131edc-5219-4c2b-b958-2ab740bc1836","19acb190-9cf9-4d81-b550-6f67ecdc8178","a7ab359c-2260-4d71-a481-e7bd24e14f5a",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"3f5b5f9d-4d20-40ec-9133-d33b152becda","19acb190-9cf9-4d81-b550-6f67ecdc8178","67f1820a-aea0-4178-b565-81f55dc72a1d",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"43f51070-9b74-48f5-bf1f-df3b303fb1a9","19acb190-9cf9-4d81-b550-6f67ecdc8178","8990e988-978c-4db8-a448-1c9dbf7dc4e1",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"48a0d80e-bcaf-4001-9509-03c30422c58d","19acb190-9cf9-4d81-b550-6f67ecdc8178","fa787f24-3cfc-44a8-bc5b-a92fbdc434b2",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"4a61f5c3-1dc0-47ac-a5c0-8fbcdf0c51b7","19acb190-9cf9-4d81-b550-6f67ecdc8178","8e6edf5e-49fe-4710-acd7-fa8a37dc855d",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"55bb9ef6-20af-4f1b-8b04-6d8ca75f00f3","6cfa35ec-4f8e-4d35-a346-d4165cabad27","2d7dc420-324e-4403-9527-ff05341b648f",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"59fec4e6-0d19-455f-9d4e-bc1b02f9f10a","6cfa35ec-4f8e-4d35-a346-d4165cabad27","68b50ea3-e316-44af-bb3d-5ae20a6c9561",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"660ddfee-46d9-42b8-9de7-9d66f538929e","6cfa35ec-4f8e-4d35-a346-d4165cabad27","fa787f24-3cfc-44a8-bc5b-a92fbdc434b2",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"6ebc2625-ce89-4819-bb4c-4552513e5669","19acb190-9cf9-4d81-b550-6f67ecdc8178","3166a190-9593-4640-a0de-24f66c87f6d0",3,True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"6fa74db8-6f0c-4bc5-915a-72f6ba285e11","19acb190-9cf9-4d81-b550-6f67ecdc8178","c094b9ae-6ef7-47d6-9bea-3869caa8060a",3,True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"774dc6ba-a2ad-4f41-8244-7a589dd5f422","6cfa35ec-4f8e-4d35-a346-d4165cabad27","e92f6ac7-8e9f-496f-bdf5-01bcd2c850c8",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"7ea85260-d951-4eb6-886e-3cd708e69e1b","6cfa35ec-4f8e-4d35-a346-d4165cabad27","18baaeb9-f398-43ff-8bf9-c9ecd5b3947c",3,True,False,"2026-10-20 06:13:41.730184+00","2026-10-20 06:13:41.730184+00","system",NULL,NULL
+"84ac5cb6-7e31-41f9-89ba-5284d4e3a859","19acb190-9cf9-4d81-b550-6f67ecdc8178","68b50ea3-e316-44af-bb3d-5ae20a6c9561",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"8a56b128-a2cc-4760-a28d-6d89ff52b112","6cfa35ec-4f8e-4d35-a346-d4165cabad27","98042227-b24c-42de-8302-c8ffd18c00d4",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"8ce2bf92-9ba4-4266-9779-11591a89a2df","19acb190-9cf9-4d81-b550-6f67ecdc8178","558bb48e-67de-4945-ba3b-977f4896bd69",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"8e11e08d-fd7d-475e-885b-327b4fe9055e","19acb190-9cf9-4d81-b550-6f67ecdc8178","98042227-b24c-42de-8302-c8ffd18c00d4",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"910a3e30-61b8-4730-9fa4-bc39dc55226b","6cfa35ec-4f8e-4d35-a346-d4165cabad27","dbaa33dd-01b4-4381-b989-b06c574186c6",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"97e9dc6f-a827-40e2-990c-85b7160b2293","a40dee9d-2852-4913-b3d7-ee5f3cf5ee41","c094b9ae-6ef7-47d6-9bea-3869caa8060a",3,True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"9f8ae7e5-3384-4baa-9bbe-ca3ca32c2c7f","3c898f92-afbc-4949-af55-04552b8deed4","c094b9ae-6ef7-47d6-9bea-3869caa8060a",3,True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"a94fe1c9-eadc-4abc-9d06-428564fb68ea","6cfa35ec-4f8e-4d35-a346-d4165cabad27","8e6edf5e-49fe-4710-acd7-fa8a37dc855d",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"aac29fdf-7b1f-4706-8775-aa5cc597ee14","19acb190-9cf9-4d81-b550-6f67ecdc8178","2fd449b6-a6bf-47ef-a19b-c36e52eaa683",3,True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"c5691275-b7bc-40b3-aa0a-34f6e2a612e5","6cfa35ec-4f8e-4d35-a346-d4165cabad27","36e7a54e-d73b-4d2c-9eb5-712907d8747a",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"c6a17518-06f7-4aeb-bad0-df3afdd05e25","6cfa35ec-4f8e-4d35-a346-d4165cabad27","c560f52b-939e-4379-b89a-546dc43d9c86",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"cb39c54a-1746-4c24-82fd-928daf4df06c","6cfa35ec-4f8e-4d35-a346-d4165cabad27","66c01dd4-abb7-4940-895b-3dd3b6f4940c",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"d3177fbc-aacb-429a-b9d6-99b7ba65e78d","19acb190-9cf9-4d81-b550-6f67ecdc8178","66c01dd4-abb7-4940-895b-3dd3b6f4940c",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"d411dc69-47b1-4af6-a8f6-0466a10ee3a8","19acb190-9cf9-4d81-b550-6f67ecdc8178","b64bc0b8-78ec-4f1b-b51e-80fbfe1559ef",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"d8f19fd0-b9ca-418f-85a3-50dfc5bbb52e","cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f","c094b9ae-6ef7-47d6-9bea-3869caa8060a",3,True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"e39d18e1-86a9-41ce-a2f4-2e5f933f7d37","6cfa35ec-4f8e-4d35-a346-d4165cabad27","a7ab359c-2260-4d71-a481-e7bd24e14f5a",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"e4757e71-67c2-43be-8a38-4f141c8f3b01","6cfa35ec-4f8e-4d35-a346-d4165cabad27","558bb48e-67de-4945-ba3b-977f4896bd69",3,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"e5ad5a20-335a-4fcb-9587-8a02dda265e0","19acb190-9cf9-4d81-b550-6f67ecdc8178","c560f52b-939e-4379-b89a-546dc43d9c86",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"efb739ba-fb82-410b-9d8c-e1668e7cd5a8","19acb190-9cf9-4d81-b550-6f67ecdc8178","dbaa33dd-01b4-4381-b989-b06c574186c6",5,True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL

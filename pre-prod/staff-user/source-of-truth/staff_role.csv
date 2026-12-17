@@ -1,0 +1,6 @@
+"id","name","status","is_active","is_deleted","created_at","updated_at","created_by","updated_by","deleted_by","role_type"
+"19acb190-9cf9-4d81-b550-6f67ecdc8178","bo_checker","ACTIVE",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL,"checker"
+"3c898f92-afbc-4949-af55-04552b8deed4","compliance_checker","ACTIVE",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL,"checker"
+"6cfa35ec-4f8e-4d35-a346-d4165cabad27","bo_maker","ACTIVE",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL,"maker"
+"a40dee9d-2852-4913-b3d7-ee5f3cf5ee41","compliance_maker","ACTIVE",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL,"maker"
+"cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f","rm_user","ACTIVE",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL,"maker"

@@ -1,0 +1,10 @@
+"id","staff_ref","role_id","is_active","is_deleted","created_at","updated_at","created_by","updated_by","deleted_by"
+"25017e68-5a3d-498c-97e2-a89142c2486c","d78801bd-5fdf-4386-96a5-bc660e7a8a39","19acb190-9cf9-4d81-b550-6f67ecdc8178",True,False,"2026-10-24 05:41:13.685343+00",NULL,NULL,NULL,NULL
+"448aa0d8-4a44-4f75-8a2b-4ede36a459b9","fa36293d-7d4c-4378-b848-de7ddee5f0ff","6cfa35ec-4f8e-4d35-a346-d4165cabad27",True,False,"2026-10-24 05:41:13.685343+00",NULL,NULL,NULL,NULL
+"46f0d355-6991-49e8-8a39-03abea8b141f","2971e6ec-7483-4261-9cd6-7321eabf230c","a40dee9d-2852-4913-b3d7-ee5f3cf5ee41",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"544a1451-a70c-4de9-8476-5b4e075e9dda","9be83c31-4494-4a0f-92ff-09f4e9eae303","6cfa35ec-4f8e-4d35-a346-d4165cabad27",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"693ef007-9b33-44cf-badf-f0544379ad39","98f6f20c-9899-4344-9c22-11fe001a5e32","cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"b5a313e8-2922-4341-abfd-ae6af42cb139","f48ec477-9098-46b9-8797-a93706c870e4","cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"b6964f5a-d0cb-4c87-8a51-958c1f113ba0","0d93d067-a5e7-4dbf-9207-d38fba392cf0","cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"d9c51107-b948-4cc8-bd9f-311624bc092a","d4fa4149-67e7-433b-aee8-6b41728fd2c2","cec3f165-2c6e-4e38-8fe7-b7cd92f7d71f",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"e71c24ac-bdea-4696-b136-8eefd8bf5355","66789824-2a33-4751-97dd-4144ce914878","a40dee9d-2852-4913-b3d7-ee5f3cf5ee41",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL

@@ -1,0 +1,20 @@
+"id","name","module_slug","module_type","is_active","is_deleted","created_at","updated_at","created_by","updated_by","deleted_by"
+"18baaeb9-f398-43ff-8bf9-c9ecd5b3947c","Tax Invoice","tax_invoice","corporate_service",True,False,"2026-10-20 06:13:34.485781+00","2026-10-20 06:13:34.485781+00","system",NULL,NULL
+"2d7dc420-324e-4403-9527-ff05341b648f","Gics","gics","gics",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"2fd449b6-a6bf-47ef-a19b-c36e52eaa683","Monthly E-Statement","monthly_e_statement","corporate_service",True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"3166a190-9593-4640-a0de-24f66c87f6d0","Official Statement","official_statement","corporate_service",True,False,"2026-10-26 05:44:37.091709+00",NULL,"statement-setup",NULL,NULL
+"36e7a54e-d73b-4d2c-9eb5-712907d8747a","Global Limits","global_limits","limits",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"558bb48e-67de-4945-ba3b-977f4896bd69","Transactions","transactions","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"66c01dd4-abb7-4940-895b-3dd3b6f4940c","Open Additional Account","open_additional_account","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"67f1820a-aea0-4178-b565-81f55dc72a1d","Beneficiaries","beneficiaries","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"68b50ea3-e316-44af-bb3d-5ae20a6c9561","Configurations","configurations","configurations",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"8990e988-978c-4db8-a448-1c9dbf7dc4e1","Users","user","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"8e6edf5e-49fe-4710-acd7-fa8a37dc855d","Deposits","deposits","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"98042227-b24c-42de-8302-c8ffd18c00d4","Limit","limit","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"a7ab359c-2260-4d71-a481-e7bd24e14f5a","Authority Matrix","authority_matrix","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"b64bc0b8-78ec-4f1b-b51e-80fbfe1559ef","Account","account","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"c094b9ae-6ef7-47d6-9bea-3869caa8060a","Onboarding Applications","onboarding_applications","corporate_service",True,False,"2026-11-20 15:58:12.461586+00",NULL,"sql",NULL,NULL
+"c560f52b-939e-4379-b89a-546dc43d9c86","Corporate Limits","corporate_limits","limits",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"dbaa33dd-01b4-4381-b989-b06c574186c6","Roles","role","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"e92f6ac7-8e9f-496f-bdf5-01bcd2c850c8","Pending Approvals","pending_approvals","pending_approvals",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL
+"fa787f24-3cfc-44a8-bc5b-a92fbdc434b2","Corporate","corporate","corporate_service",True,False,"2026-10-12 14:22:53.751849+00",NULL,"uat-setup",NULL,NULL

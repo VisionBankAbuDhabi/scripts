@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: staff-user-preprod
+  main:
+    web-application-type: none
+
+preprod:
+  # DESTINATION: pre-prod ENTITLEMENTS Postgres DB (staff_* tables). Data writes only.
+  entitlements:
+    datasource:
+      jdbc-url: ${ENTITLEMENTS_DB_URL}
+      username: ${ENTITLEMENTS_DB_USERNAME}
+      password: ${ENTITLEMENTS_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      maximum-pool-size: 2
