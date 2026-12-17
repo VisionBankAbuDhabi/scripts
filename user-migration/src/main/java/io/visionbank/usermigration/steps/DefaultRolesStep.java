@@ -33,7 +33,7 @@ import java.util.UUID;
  * </ul>
  * Give either or both. Both files are validated before anything is written (part 2 may reference roles from
  * part 1's file, or roles already in the DB; modules must already exist, run step 1 first). Everything is then
- * written in one transaction, roles first. Upsert on id, so reruns are safe. See samples/.
+ * written in one transaction, roles first. Upsert on id, so reruns are safe. See source-of-truth/.
  */
 @Slf4j
 @Component

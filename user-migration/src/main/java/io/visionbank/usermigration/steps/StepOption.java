@@ -13,6 +13,6 @@ public class StepOption {
     private final String description;
     /** Optional options may be left blank in the menu (the step decides whether it can run without). */
     private final boolean required;
-    /** File name (without extension) looked up in the samples/ folder, as .csv or .xlsx, e.g. "cifs". */
+    /** File name (without extension) looked up in the source-of-truth/ folder, as .csv or .xlsx, e.g. "cifs". */
     private final String sampleName;
 }

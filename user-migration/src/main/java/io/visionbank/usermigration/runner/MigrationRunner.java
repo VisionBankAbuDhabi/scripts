@@ -192,11 +192,11 @@ public class MigrationRunner implements ApplicationRunner {
         }
     }
 
-    /** Input files always live in the samples/ folder. */
-    private static final Path SAMPLES = Path.of("samples");
+    /** Input files always live in the source-of-truth/ folder. */
+    private static final Path SOURCE_OF_TRUTH = Path.of("source-of-truth");
 
     /**
-     * Finds the step's input files in samples/ (by fixed name, .csv or .xlsx) and asks the user to confirm them.
+     * Finds the step's input files in source-of-truth/ (by fixed name, .csv or .xlsx) and asks the user to confirm them.
      * Returns false if the user should go back (missing required file, or not confirmed).
      */
     private boolean collectOptions(MigrationStep step, ApplicationArguments args, Map<String, String> extra) {
@@ -207,15 +207,15 @@ public class MigrationRunner implements ApplicationRunner {
             }
             Path file = Stream.of(o.getSampleName() + ".csv", o.getSampleName() + ".xlsx",
                             o.getSampleName() + "-template.csv", o.getSampleName() + "-template.xlsx")
-                    .map(SAMPLES::resolve)
+                    .map(SOURCE_OF_TRUTH::resolve)
                     .filter(Files::isRegularFile).findFirst().orElse(null);
             if (file == null) {
                 if (o.isRequired()) {
-                    System.out.println("Step " + step.order() + " needs " + SAMPLES.resolve(o.getSampleName() + ".csv")
+                    System.out.println("Step " + step.order() + " needs " + SOURCE_OF_TRUTH.resolve(o.getSampleName() + ".csv")
                             + " (or -template.csv / .xlsx): " + o.getDescription() + ". Put it there and choose again.");
                     return false;
                 }
-                System.out.println("Step " + step.order() + ": optional " + SAMPLES.resolve(o.getSampleName() + ".csv")
+                System.out.println("Step " + step.order() + ": optional " + SOURCE_OF_TRUTH.resolve(o.getSampleName() + ".csv")
                         + " not found, skipping it.");
                 continue;
             }

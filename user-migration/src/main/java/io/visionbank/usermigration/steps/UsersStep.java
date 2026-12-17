@@ -15,6 +15,7 @@ import io.visionbank.usermigration.destination.repository.NewModuleRepository;
 import io.visionbank.usermigration.destination.repository.NewPermissionUnitRepository;
 import io.visionbank.usermigration.destination.repository.NewUserAppRoleRepository;
 import io.visionbank.usermigration.input.CifFileReader;
+import io.visionbank.usermigration.input.NationalityFileReader;
 import io.visionbank.usermigration.input.ModuleMapFileReader;
 import io.visionbank.usermigration.mapping.LimitMapping;
 import io.visionbank.usermigration.mapping.UserMapping;
@@ -77,6 +78,9 @@ public class UsersStep implements MigrationStep {
     private static final int HANDLE_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** Country name (upper case) -> countryId, loaded from {@code --nationality-file} at the start of a run. */
+    private Map<String, String> nationalities = Map.of();
+
     private final LegacyCustomerLookup customers;
     private final LegacyUserRepository users;
     private final LegacyUserCustomerRepository links;
@@ -131,7 +135,8 @@ public class UsersStep implements MigrationStep {
     @Override
     public java.util.List<StepOption> options() {
         return java.util.List.of(new StepOption("cifs-file", "CIF list file (.csv/.xlsx, one column: cif)", true, "cifs"),
-                new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true, "module-map"));
+                new StepOption("module-map-file", "Module map file (.csv/.xlsx: new module id + Legacy DB module slug)", true, "module-map"),
+                new StepOption("nationality-file", "Nationality master (.csv/.xlsx: countryId + displayName), maps passport nationality to its country id", true, "nationality-master"));
     }
 
     @Override
@@ -145,6 +150,10 @@ public class UsersStep implements MigrationStep {
                 "Step 5 needs --cifs-file=/path/to/cifs.csv (or .xlsx) with a single column 'cif'"));
         List<String> cifs = CifFileReader.read(file);
         Map<String, UUID> moduleMap = ModuleMaps.load(context, order(), modules);
+        Path nationalityFile = context.option("nationality-file").map(Path::of).orElseThrow(() -> new IllegalArgumentException(
+                "Step 5 needs --nationality-file=/path/to/nationality-master.csv (countryId + displayName columns)"));
+        nationalities = NationalityFileReader.read(nationalityFile);
+        log.info("Nationality master: {} country names from {}", nationalities.size(), nationalityFile);
         boolean dryRun = context.isDryRun();
 
         // Everything the per-user work depends on is checked before any write.
@@ -226,7 +235,11 @@ public class UsersStep implements MigrationStep {
             }
             boolean csa = Boolean.TRUE.equals(user.getIsSuperAdmin());
 
-            NewCustomerIdentity identity = UserMapping.identity(user, ref, newHandle(), userId);
+            if (user.getPassportNationality() != null && !user.getPassportNationality().isBlank()
+                    && UserMapping.passportNationalityId(user, nationalities) == null) {
+                report.count("passport nationality not in the nationality master (nationality left empty)");
+            }
+            NewCustomerIdentity identity = UserMapping.identity(user, ref, newHandle(), userId, nationalities);
             NewMembership membership = UserMapping.membership(cif, ref, userId, user, link, csa);
             newIdentities.add(identity);
             newMemberships.add(membership);

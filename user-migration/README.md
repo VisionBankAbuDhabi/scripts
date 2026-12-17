@@ -14,7 +14,7 @@ Rules the app enforces: the source DB is **read-only** (SELECT only); the destin
 | Internet access, first build only | Gradle wrapper (services.gradle.org) and dependencies (Maven Central). After that, builds work offline from `~/.gradle`. |
 | Network path to all 3 DBs | VPN / bastion / allow-listed IP for the MSSQL source and both Postgres DBs. Check with `nc -vz <host> <port>`. |
 | 3 DB logins (least privilege) | See below. An actual run **refuses to start** if a login is over-privileged (a dry run only warns). |
-| Input files | CSV or XLSX for steps 1, 2, 3 (templates in `samples/`). |
+| Input files | CSV or XLSX for steps 1, 2, 3 (templates in `source-of-truth/`). |
 | An interactive terminal | The app asks `Are you sure you want to run the script on these databases? [y/N]` before touching anything. |
 
 ### DB logins
@@ -59,7 +59,7 @@ Run it with no `--steps` and it asks what to do. Use the jar or `--console=plain
  0) Exit
 ```
 
-In the menu the input files are not typed: they are always read from `samples/` by fixed name (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, as `.csv` or `.xlsx`, or the same name with `-template`, e.g. `cifs-template.csv`; the plain name wins if both exist). The step shows the files it found and asks `[Y/n]`; a missing required file sends you back to the menu. Copy the `*-template.csv` files there as a starting point.
+In the menu the input files are not typed: they are always read from `source-of-truth/` by fixed name (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, `nationality-master`, as `.csv` or `.xlsx`, or the same name with `-template`, e.g. `cifs-template.csv`; the plain name wins if both exist). The step shows the files it found and asks `[Y/n]`; a missing required file sends you back to the menu. Copy the `*-template.csv` files there as a starting point.
 
 Options 1 and 2 report the connection (database, login, server version), read access to every legacy table used, INSERT/UPDATE access on every destination table and USAGE on the user-id sequence. Option 3 asks which steps to run and for their input files. Option 4 opens a sub-menu with one entry per step, done strictly in order: only the next unfinished step can be started (later ones show as locked), each step asks for its own input files and a typed `yes`, and a failed step stays the next one. Progress is tracked for the current session only; steps are idempotent, so after a restart you can redo earlier ones. Before **any** run, from the menu or the command line, both databases are checked again and the run is refused if a connection check fails. An **actual** run is also refused if a login is over-privileged; in a **dry run** that is only printed as a warning, since nothing is written. `--check-connections` runs only the checks.
 
@@ -71,13 +71,13 @@ Always start with `--dry-run`, then run for real. Examples (step inputs are opti
 # 1. modules
 ./gradlew bootRun --args="--steps=1 --modules-file=/path/modules.csv --dry-run"
 # 2. bank limits
-./gradlew bootRun --args="--steps=2 --module-map-file=samples/module-map.csv --dry-run"
+./gradlew bootRun --args="--steps=2 --module-map-file=source-of-truth/module-map.csv --dry-run"
 # 3. default roles + permissions (either file alone is fine)
 ./gradlew bootRun --args="--steps=3 --roles-file=/path/roles.csv --role-permissions-file=/path/perms.csv --dry-run"
 # 4. migrationUserRole per CIF
 ./gradlew bootRun --args="--steps=4 --cifs-file=/path/cifs.csv --dry-run"
 # 5. corporate limits, users, user limits
-./gradlew bootRun --args="--steps=5 --cifs-file=/path/cifs.csv --module-map-file=samples/module-map.csv --dry-run"
+./gradlew bootRun --args="--steps=5 --cifs-file=/path/cifs.csv --module-map-file=source-of-truth/module-map.csv --dry-run"
 ```
 
 Remove `--dry-run` for the real run. Or run the built jar: `java -jar build/libs/user-migration-0.0.1-SNAPSHOT.jar --steps=...`.
@@ -88,7 +88,7 @@ are safe to rerun.
 
 To try the dry run without the real destination servers, `local-dev/` starts a throwaway Postgres 16 with two databases
 (`entitlements`, `identity`), the tables the migration writes, a non-owner `migrator` login, and the module / role /
-role-permission rows loaded from the `samples/*-template.csv` files. It is for local testing only; the app itself never
+role-permission rows loaded from the `source-of-truth/*-template.csv` files. It is for local testing only; the app itself never
 creates schema. Source (MSSQL) still comes from your `.env`.
 
 ```bash

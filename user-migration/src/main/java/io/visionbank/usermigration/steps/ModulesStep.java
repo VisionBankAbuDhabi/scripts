@@ -18,7 +18,7 @@ import java.util.UUID;
  * Step 1: populate the new ENTITLEMENTS DB's modules from a CSV/XLSX shaped like the Module entity.
  * Usage: {@code --steps=1 --modules-file=/path/modules.csv}. The file is fully validated before anything is
  * written, and all rows are written in one transaction (all or nothing). Upsert on id, so reruns are safe.
- * See samples/modules-template.csv.
+ * See source-of-truth/modules-template.csv.
  */
 @Slf4j
 @Component
