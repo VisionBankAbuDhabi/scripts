@@ -13,7 +13,7 @@ Rules the app enforces: the source DB is **read-only** (SELECT only); the destin
 | JDK 17 | `java -version` shows 17. (Gradle itself is not needed: the repo has `./gradlew`.) |
 | Internet access, first build only | Gradle wrapper (services.gradle.org) and dependencies (Maven Central). After that, builds work offline from `~/.gradle`. |
 | Network path to all 3 DBs | VPN / bastion / allow-listed IP for the MSSQL source and both Postgres DBs. Check with `nc -vz <host> <port>`. |
-| 3 DB logins (least privilege) | See below. The app **refuses to start** if a login is over-privileged. |
+| 3 DB logins (least privilege) | See below. An actual run **refuses to start** if a login is over-privileged (a dry run only warns). |
 | Input files | CSV or XLSX for steps 1, 2, 3 (templates in `samples/`). |
 | An interactive terminal | The app asks `Are you sure you want to run the script on these databases? [y/N]` before touching anything. |
 
@@ -61,7 +61,7 @@ Run it with no `--steps` and it asks what to do. Use the jar or `--console=plain
 
 In the menu the input files are not typed: they are always read from `samples/` by fixed name (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, as `.csv` or `.xlsx`, or the same name with `-template`, e.g. `cifs-template.csv`; the plain name wins if both exist). The step shows the files it found and asks `[Y/n]`; a missing required file sends you back to the menu. Copy the `*-template.csv` files there as a starting point.
 
-Options 1 and 2 report the connection (database, login, server version), read access to every legacy table used, INSERT/UPDATE access on every destination table and USAGE on the user-id sequence. Option 3 asks which steps to run and for their input files. Option 4 opens a sub-menu with one entry per step, done strictly in order: only the next unfinished step can be started (later ones show as locked), each step asks for its own input files and a typed `yes`, and a failed step stays the next one. Progress is tracked for the current session only; steps are idempotent, so after a restart you can redo earlier ones. Before **any** run, from the menu or the command line, both databases are checked again and the run is refused if a check fails or a login is over-privileged. `--check-connections` runs only the checks.
+Options 1 and 2 report the connection (database, login, server version), read access to every legacy table used, INSERT/UPDATE access on every destination table and USAGE on the user-id sequence. Option 3 asks which steps to run and for their input files. Option 4 opens a sub-menu with one entry per step, done strictly in order: only the next unfinished step can be started (later ones show as locked), each step asks for its own input files and a typed `yes`, and a failed step stays the next one. Progress is tracked for the current session only; steps are idempotent, so after a restart you can redo earlier ones. Before **any** run, from the menu or the command line, both databases are checked again and the run is refused if a connection check fails. An **actual** run is also refused if a login is over-privileged; in a **dry run** that is only printed as a warning, since nothing is written. `--check-connections` runs only the checks.
 
 ### Command line
 
@@ -83,6 +83,22 @@ Always start with `--dry-run`, then run for real. Examples (step inputs are opti
 Remove `--dry-run` for the real run. Or run the built jar: `java -jar build/libs/user-migration-0.0.1-SNAPSHOT.jar --steps=...`.
 With no `--steps` nothing runs and the step list is printed. Steps run in order and stop at the first failure; they
 are safe to rerun.
+
+## Local test DBs (docker)
+
+To try the dry run without the real destination servers, `local-dev/` starts a throwaway Postgres 16 with two databases
+(`entitlements`, `identity`), the tables the migration writes, a non-owner `migrator` login, and the module / role /
+role-permission rows loaded from the `samples/*-template.csv` files. It is for local testing only; the app itself never
+creates schema. Source (MSSQL) still comes from your `.env`.
+
+```bash
+docker compose -f local-dev/docker-compose.yml up -d
+set -a; source .env; source local-dev/destination.env; set +a   # destination vars now point at localhost:5433
+```
+
+Then start the app and use menu 2 (check) and 3 (dry run). Reset everything with
+`docker compose -f local-dev/docker-compose.yml down -v`. The tables are inferred from the code, so their types may
+differ slightly from the real ones; a real run must still be rehearsed against a real (UAT) database.
 
 ## Before a real run
 

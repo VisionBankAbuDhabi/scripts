@@ -31,13 +31,13 @@ final class BaseColumns {
         return table;
     }
 
-    /** Arguments for {@link #COLUMNS}; missing timestamps default to {@code now}, created_by is always "migratedvb2", a missing updated_by is "migration". */
+    /** Arguments for {@link #COLUMNS}; created_at and updated_at are ALWAYS the migration time (never copied from a file or the legacy DB), created_by is always "migratedvb2", a missing updated_by is "migration". */
     static Object[] args(BaseRow r, OffsetDateTime now) {
         return new Object[]{
                 r.getIsActive(), r.getIsDeleted(),
-                r.getCreatedAt() == null ? now : r.getCreatedAt().atOffset(ZoneOffset.UTC),
+                now,
                 CREATED_BY,
-                r.getUpdatedAt() == null ? now : r.getUpdatedAt().atOffset(ZoneOffset.UTC),
+                now,
                 r.getUpdatedBy() == null ? MIGRATION_ACTOR : r.getUpdatedBy(),
                 r.getDeletedBy()};
     }

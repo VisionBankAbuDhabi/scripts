@@ -41,7 +41,7 @@ import java.util.stream.Stream;
  * without the menu; {@code --check-connections} only checks the connections.
  * <p>
  * Before ANY run (menu or command line) the connections are checked and the login-privilege preflight is
- * verified; nothing starts if either fails. Steps run in order and stop at the first failure.
+ * verified; nothing starts if the connection check fails, or (actual run only) if a login is over-privileged. Steps run in order and stop at the first failure.
  */
 @Slf4j
 @Component
@@ -249,7 +249,17 @@ public class MigrationRunner implements ApplicationRunner {
         if (!connections.checkAll(!dryRun)) {
             throw new IllegalStateException("Connection check failed, nothing was run. Fix the problems above.");
         }
-        safety.verify();
+        if (dryRun) {
+            // A dry run writes nothing (source is SELECT-only in code, destination writes go to CSV), so over-privileged
+            // logins are only reported. An actual run refuses to start.
+            List<String> findings = safety.violations();
+            if (!findings.isEmpty()) {
+                System.out.println("\nWarning: DB logins are more privileged than a real run allows (not blocking a dry run):");
+                findings.forEach(f -> System.out.println("  - " + f));
+            }
+        } else {
+            safety.verify();
+        }
 
         DryRunCsvSink sink = null;
         if (dryRun) {
@@ -323,6 +333,10 @@ public class MigrationRunner implements ApplicationRunner {
 
     /** The exception's own message plus its root cause, first lines only. */
     private static String describe(Throwable e) {
+        // The login-privilege refusal lists each violation on its own line: show all of them.
+        if (e.getMessage() != null && e.getMessage().startsWith("Refusing to run")) {
+            return e.getMessage();
+        }
         String own = first(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         Throwable root = e;
         while (root.getCause() != null && root.getCause() != root) {
@@ -331,11 +345,22 @@ public class MigrationRunner implements ApplicationRunner {
         if (root == e || root.getMessage() == null) {
             return own;
         }
-        return own + " (cause: " + first(root.getMessage()) + ")";
+        String cause = first(root.getMessage());
+        return own.equals(cause) || own.startsWith(cause) || cause.startsWith(own) ? (cause.length() > own.length() ? cause : own)
+                : own + " (cause: " + cause + ")";
     }
 
+    /** The message's first 30 lines (validation errors list one problem per line), each cut at 300 characters. */
     private static String first(String s) {
-        String line = s.split("\\R", 2)[0];
-        return line.length() > 300 ? line.substring(0, 300) + "..." : line;
+        String[] lines = s.split("\\R");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < Math.min(lines.length, 30); i++) {
+            String line = lines[i];
+            out.append(i == 0 ? "" : "\n").append(line.length() > 300 ? line.substring(0, 300) + "..." : line);
+        }
+        if (lines.length > 30) {
+            out.append("\n ... (").append(lines.length - 30).append(" more)");
+        }
+        return out.toString();
     }
 }

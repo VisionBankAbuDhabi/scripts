@@ -29,16 +29,22 @@ public class SafetyPreflight {
         this.destinations = destinations;
     }
 
-    /** Throws if a login is over-privileged. Called by the runner before any migration starts. */
+    /** Throws if a login is over-privileged. Called by the runner before an ACTUAL run. */
     public void verify() {
-        List<String> violations = new ArrayList<>();
-        checkSource(violations);
-        destinations.forEach(d -> checkDestination(d, violations));
+        List<String> violations = violations();
         if (!violations.isEmpty()) {
             throw new IllegalStateException("Refusing to run, DB logins are over-privileged:\n - "
                     + String.join("\n - ", violations));
         }
         log.info("Safety preflight passed: source login is read-only, destination login cannot change schema.");
+    }
+
+    /** The over-privilege findings (empty if the logins are as restricted as they should be). */
+    public List<String> violations() {
+        List<String> violations = new ArrayList<>();
+        checkSource(violations);
+        destinations.forEach(d -> checkDestination(d, violations));
+        return violations;
     }
 
     private void checkSource(List<String> violations) {

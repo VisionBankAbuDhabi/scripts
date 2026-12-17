@@ -30,7 +30,8 @@ final class RowParsing {
     }
 
     static String blankToNull(String s) {
-        return s == null || s.isBlank() ? null : s.trim();
+        // "NULL" is how a database export (e.g. Postgres COPY / a SQL client's CSV) writes an empty value.
+        return s == null || s.isBlank() || s.trim().equals("NULL") ? null : s.trim();
     }
 
     static Map<String, String> normalise(Map<String, String> raw) {
@@ -77,15 +78,30 @@ final class RowParsing {
         }
     }
 
+    /**
+     * Accepts ISO-8601 as is, and also the database-export style "2026-10-12 10:32:06.180978+00": a space instead
+     * of the T, and an offset of "+00", "+05" or "+0530" instead of "+00:00".
+     */
+    private static String isoTimestamp(String s) {
+        String t = s.replaceFirst("^(\\d{4}-\\d{2}-\\d{2}) (?=\\d)", "$1T");
+        if (t.matches(".*[+-]\\d{2}$")) {
+            t = t + ":00";
+        } else if (t.matches(".*[+-]\\d{4}$")) {
+            t = t.substring(0, t.length() - 2) + ":" + t.substring(t.length() - 2);
+        }
+        return t;
+    }
+
     static Instant instant(Map<String, String> v, String key, String where, List<String> errors) {
         String s = blankToNull(v.get(key));
         if (s == null) {
             return null;
         }
         try {
-            return s.endsWith("Z") ? Instant.parse(s) : OffsetDateTime.parse(s).toInstant();
+            String iso = isoTimestamp(s);
+            return iso.endsWith("Z") ? Instant.parse(iso) : OffsetDateTime.parse(iso).toInstant();
         } catch (RuntimeException e) {
-            errors.add(where + key + " '" + s + "' is not an ISO-8601 timestamp with offset (e.g. 2025-01-31T10:00:00Z)");
+            errors.add(where + key + " '" + s + "' is not a timestamp with an offset (e.g. 2025-01-31T10:00:00Z or 2025-01-31 10:00:00+00)");
             return null;
         }
     }
@@ -107,8 +123,7 @@ final class RowParsing {
     static void applyBase(BaseRow.BaseRowBuilder<?, ?> b, Map<String, String> v, String where, List<String> errors) {
         b.isActive(bool(v, "isactive", true, where, errors));
         b.isDeleted(bool(v, "isdeleted", false, where, errors));
-        b.createdAt(instant(v, "createdat", where, errors));
-        b.updatedAt(instant(v, "updatedat", where, errors));
+        // createdat / updatedat in a file are accepted but ignored: the migration always stamps the current time.
         b.createdBy(blankToNull(v.get("createdby")));
         b.updatedBy(blankToNull(v.get("updatedby")));
         b.deletedBy(blankToNull(v.get("deletedby")));

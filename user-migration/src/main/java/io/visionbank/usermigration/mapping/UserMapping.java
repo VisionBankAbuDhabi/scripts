@@ -114,7 +114,7 @@ public final class UserMapping {
                 .fullName(fullName(u))
                 .mobileE164(mobileE164(u.getContactNo()))
                 .status(identityStatus(u))
-                .createdAt(instant(u.getCreatedOn() == null ? null : u.getCreatedOn().toInstant()))
+                .createdAt(Instant.now())
                 .updatedAt(Instant.now())
                 .lastLoginAt(u.getLastLogin() == null ? null : u.getLastLogin().toInstant())
                 .firstName(firstNameWithMiddle(u))
