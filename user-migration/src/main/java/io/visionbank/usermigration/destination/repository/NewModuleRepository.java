@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -34,20 +36,42 @@ public class NewModuleRepository {
         this.table = BaseColumns.requireTable(table);
     }
 
+    // In a dry run, modules a step "wrote" are only remembered in memory (see DestinationDb.rememberDryRunRow); every
+    // finder below overlays them on what is in the DB, so later steps in the same dry run see them.
+
+    private Map<UUID, NewModule> pending() {
+        return db.dryRunRows(table);
+    }
+
+    private static boolean live(NewModule m) {
+        return !Boolean.FALSE.equals(m.getIsActive()) && !Boolean.TRUE.equals(m.getIsDeleted());
+    }
+
     public Set<UUID> findAllIds() {
-        return new HashSet<>(db.query("SELECT id FROM " + table, (rs, i) -> rs.getObject(1, UUID.class)));
+        Set<UUID> ids = new HashSet<>(db.query("SELECT id FROM " + table, (rs, i) -> rs.getObject(1, UUID.class)));
+        ids.addAll(pending().keySet());
+        return ids;
     }
 
     /** Ids of live and active modules: is_active = true and is_deleted = false. */
     public List<UUID> findLiveActiveIds() {
-        return db.query("SELECT id FROM " + table + " WHERE is_active = true AND is_deleted = false ORDER BY name",
-                (rs, i) -> rs.getObject(1, UUID.class));
+        return findLiveActiveWithAccessType().stream().map(NewModule::getId).toList();
     }
 
     /** Live and active modules, with only id and accessType filled in (account-based = "account"). */
     public List<NewModule> findLiveActiveWithAccessType() {
-        return db.query("SELECT id, access_type FROM " + table + " WHERE is_active = true AND is_deleted = false ORDER BY name",
-                (rs, i) -> NewModule.builder().id(rs.getObject(1, UUID.class)).accessType(rs.getString(2)).build());
+        Map<UUID, NewModule> out = new LinkedHashMap<>();
+        db.query("SELECT id, access_type FROM " + table + " WHERE is_active = true AND is_deleted = false ORDER BY name",
+                (rs, i) -> NewModule.builder().id(rs.getObject(1, UUID.class)).accessType(rs.getString(2)).build())
+                .forEach(m -> out.put(m.getId(), m));
+        pending().forEach((id, m) -> {
+            if (live(m)) {
+                out.put(id, NewModule.builder().id(id).accessType(m.getAccessType()).build());
+            } else {
+                out.remove(id);
+            }
+        });
+        return new ArrayList<>(out.values());
     }
 
     /** Module ids by lower-case module_slug (modules without a slug are skipped). */
@@ -57,10 +81,16 @@ public class NewModuleRepository {
             out.put(rs.getString(2).toLowerCase(Locale.ROOT), rs.getObject(1, UUID.class));
             return null;
         });
+        pending().forEach((id, m) -> {
+            if (m.getModuleSlug() != null) {
+                out.put(m.getModuleSlug().toLowerCase(Locale.ROOT), id);
+            }
+        });
         return out;
     }
 
     public void upsertAll(List<NewModule> modules) {
+        modules.forEach(m -> db.rememberDryRunRow(table, m.getId(), m));
         String sql = "INSERT INTO " + table + " (id, name, module_slug, module_type, is_authority_matrix_enabled, "
                 + "is_limit_enabled, access_type, account_types, " + BaseColumns.COLUMNS + ") "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), " + BaseColumns.PLACEHOLDERS + ") "

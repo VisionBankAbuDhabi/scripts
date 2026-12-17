@@ -4,7 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Data-only facade over one of the new Postgres DBs (there are two: "entitlements" and "identity"):
@@ -20,6 +24,8 @@ public class DestinationDb {
     private final JdbcTemplate jdbc;
     private volatile boolean dryRun;
     private volatile DryRunCsvSink dryRunSink;
+    /** Dry run only: rows a step "would have written", by table, so later steps can see them (nothing is in the DB). */
+    private final Map<String, Map<UUID, Object>> dryRunRows = new HashMap<>();
 
     public DestinationDb(String name, JdbcTemplate jdbc) {
         this.name = name;
@@ -33,6 +39,26 @@ public class DestinationDb {
 
     public void setDryRun(boolean dryRun) {
         this.dryRun = dryRun;
+        synchronized (dryRunRows) {
+            dryRunRows.clear();   // every run starts with a clean slate
+        }
+    }
+
+    /** Dry run only: remember a row a step would have written, so a later step in the same run can find it. */
+    public void rememberDryRunRow(String table, UUID id, Object row) {
+        if (dryRun) {
+            synchronized (dryRunRows) {
+                dryRunRows.computeIfAbsent(table, t -> new LinkedHashMap<>()).put(id, row);
+            }
+        }
+    }
+
+    /** The rows remembered for a table in this dry run (empty outside a dry run). */
+    @SuppressWarnings("unchecked")
+    public <T> Map<UUID, T> dryRunRows(String table) {
+        synchronized (dryRunRows) {
+            return new LinkedHashMap<>((Map<UUID, T>) (Map<UUID, ?>) dryRunRows.getOrDefault(table, Map.of()));
+        }
     }
 
     /** In dry-run mode, rows that would be inserted are written to CSV files through this sink instead. */
