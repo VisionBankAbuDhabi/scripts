@@ -30,7 +30,7 @@ Hard rules (enforced in code, see `db/`):
 
 ### 1. Populate the new modules (per VB 2.0) — entitlements DB
 - [ ] Module catalogue defined (list of modules, which are account-based)  `TBD`
-- [ ] Input file prepared (.csv/.xlsx, Module entity columns; see `samples/modules-template.csv`)
+- [ ] Input file prepared (.csv/.xlsx, Module entity columns; see `source-of-truth/modules-template.csv`)
 - [ ] Dry run: `--steps=1 --modules-file=<file> --dry-run` validates the file with no write
 - [ ] Real run: `--steps=1 --modules-file=<file>` (one transaction, upsert on id)
 - [ ] Verify: module count and keys match the VB 2.0 spec
@@ -45,15 +45,15 @@ Run: `--steps=2 --module-map-file=<legacy-to-new module map>`. Reads legacy `ENT
 
 ### 3. Populate default roles and related permissions — entitlements DB
 - [ ] Step 1 done first (permissions reference modules)
-- [ ] Default role list defined, including the **default CSA role**  `TBD` (`roles.csv`: name, type, cif blank = default role; see `samples/roles-template.csv`)
-- [ ] Permission matrix defined  `TBD` (`role-permissions.csv`: role_name/role_id, module_slug/module_id, permission as 1..7 or view/initiate/approve/all; see `samples/role-permissions-template.csv`)
+- [ ] Default role list defined, including the **default CSA role**  `TBD` (`roles.csv`: name, type, cif blank = default role; see `source-of-truth/roles-template.csv`)
+- [ ] Permission matrix defined  `TBD` (`role-permissions.csv`: role_name/role_id, module_slug/module_id, permission as 1..7 or view/initiate/approve/all; see `source-of-truth/role-permissions-template.csv`)
 - [ ] Dry run: `--steps=3 --roles-file=<f> --role-permissions-file=<f> --dry-run` validates both files (names, slugs, ids resolve) with no write
 - [ ] Real run: same without `--dry-run` (one transaction, roles first, upsert on id). Either file can be passed alone
 - [ ] Verify: every default role has the expected permission set
 
 ### 4. One `migrationUserRole` per CIF — entitlements DB
 - [ ] Steps 1 and 3 done (modules exist; template role `84ac05a7-8f06-4cef-9bbb-dd5bfd80783e` is in `app_role`)
-- [ ] CIF list prepared as a CSV/XLSX with one column `cif` (text, keep leading zeros); source of truth `TBD` (see `samples/cifs-template.csv`)
+- [ ] CIF list prepared as a CSV/XLSX with one column `cif` (text, keep leading zeros); source of truth `TBD` (see `source-of-truth/cifs-template.csv`)
 - [ ] Fixed values reviewed in `steps/MigrationRoleSettings.java`: name `migrationUserRole`, template role id, type `admin_user`, status `ACTIVE`, permission 7
 - [ ] Dry run: `--steps=4 --cifs-file=<f> --dry-run` shows roles to create and permission rows, writes nothing
 - [ ] Real run: same without `--dry-run`. Per CIF: one `app_role` row (id derived from cif + name), plus `role_module_permission` = 7 (view+initiate+approve) on every **live and active** module (`is_active` and not `is_deleted`)
@@ -62,7 +62,7 @@ Run: `--steps=2 --module-map-file=<legacy-to-new module map>`. Reads legacy `ENT
 - [ ] Verify: #roles = #CIFs; each role has one permission row per live module; spot-check one CIF
 
 ### 5. Corporate limits, users and role assignment — entitlements DB and identity DB
-Run: `--steps=5 --cifs-file=<same file as step 4> --module-map-file=<legacy-to-new module map>` (sample: `samples/module-map.csv`, built from `oldModuleToNewModule.xlsx`; the xlsx must be saved as a normal Excel Workbook, not Strict Open XML). Per CIF: legacy customer by `CUS_CUSTOMER.rim_no`, then its users via `ENT_USER_CUSTOMER`. Each CIF is written in two transactions, identity then entitlements (none spans both DBs); ids are derived, so reruns update the same rows. Run it before go-live (a rerun overwrites profile fields).
+Run: `--steps=5 --cifs-file=<same file as step 4> --module-map-file=<legacy-to-new module map>` (sample: `source-of-truth/module-map.csv`, built from `oldModuleToNewModule.xlsx`; the xlsx must be saved as a normal Excel Workbook, not Strict Open XML). Per CIF: legacy customer by `CUS_CUSTOMER.rim_no`, then its users via `ENT_USER_CUSTOMER`. Each CIF is written in two transactions, identity then entitlements (none spans both DBs); ids are derived, so reruns update the same rows. Run it before go-live (a rerun overwrites profile fields).
 - [ ] Steps 1 to 4 done: modules exist, default CSA role exists (`app_role`: cif null, type `corporate_super_user`), every CIF has its `migrationUserRole`
 - [ ] **Corporate limits first, per CIF** (before its users): legacy `ENT_CORPORATE_LIMIT` for the CIF's customer (module id in the row, slug via `ENT_MODULE`, then the module map). `app_limits` rows with entity_type `corporate`, entity_id = cif, cif = cif; daily_total and per_transaction rows as for the bank. Set for every legacy module that is in the module map (6 modules, confirmed enough); legacy modules not in the map are skipped and counted
 - [ ] DB grants: identity login can `SELECT nextval` on `user_id_seq` (USAGE on the sequence); sequence name overridable with `migration.user-id.sequence`

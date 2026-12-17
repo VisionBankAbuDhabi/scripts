@@ -10,4 +10,4 @@ services:
       - "5433:5432"
     volumes:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-      - ../samples:/seed:ro                 # modules / roles / role permissions are loaded from the template CSVs
+      - ../source-of-truth:/seed:ro                 # modules / roles / role permissions are loaded from the template CSVs

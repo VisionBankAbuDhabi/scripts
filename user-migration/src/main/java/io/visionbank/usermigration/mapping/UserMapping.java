@@ -2,6 +2,7 @@ package io.visionbank.usermigration.mapping;
 
 import io.visionbank.usermigration.destination.model.NewCustomerIdentity;
 import io.visionbank.usermigration.destination.model.NewMembership;
+import io.visionbank.usermigration.input.NationalityFileReader;
 import io.visionbank.usermigration.source.model.LegacyUser;
 import io.visionbank.usermigration.source.model.LegacyUserCustomer;
 import io.visionbank.usermigration.steps.UserMigrationSettings;
@@ -10,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -105,7 +107,22 @@ public final class UserMapping {
 
     // ---- rows --------------------------------------------------------------------------------------------
 
-    public static NewCustomerIdentity identity(LegacyUser u, UUID customerRef, byte[] userHandle, String userId) {
+    /**
+     * The nationality (countryId) for a passport nationality name, from the nationality master; null if the user has
+     * none or the name is not in the master.
+     */
+    public static String passportNationalityId(LegacyUser u, Map<String, String> nationalities) {
+        String name = NationalityFileReader.key(trimmed(u.getPassportNationality()));
+        return name == null ? null : nationalities.get(name);
+    }
+
+    public static NewCustomerIdentity identity(LegacyUser u, UUID customerRef, byte[] userHandle, String userId,
+                                               Map<String, String> nationalities) {
+        // Passport details, when the legacy user has them, are the document: number (also the national id number),
+        // issue and expiry dates, and the nationality as the country's id. Missing ones fall back to the older fields.
+        String passportNo = trimmed(u.getPassportNo());
+        String passportNationality = passportNationalityId(u, nationalities);
+        boolean hasPassportNationality = !blank(u.getPassportNationality());
         return NewCustomerIdentity.builder()
                 .customerRef(customerRef)
                 .userHandle(userHandle)
@@ -120,9 +137,11 @@ public final class UserMapping {
                 .firstName(firstNameWithMiddle(u))
                 .lastName(trimmed(u.getLastName()))
                 .gender(gender(u.getGender()))
-                .nationalIdNumber(trimmed(u.getNationalId()))
-                .nationality(trimmed(u.getNationalityId()))
-                .expiryDate(u.getNationalIdExpiry())
+                .documentNumber(passportNo)
+                .nationalIdNumber(passportNo != null ? passportNo : trimmed(u.getNationalId()))
+                .nationality(hasPassportNationality ? passportNationality : trimmed(u.getNationalityId()))
+                .issueDate(u.getPassportIssueDate())
+                .expiryDate(u.getPassportExpiry() != null ? u.getPassportExpiry() : u.getNationalIdExpiry())
                 .dateOfBirth(u.getDateOfBirth())
                 .build();
     }

@@ -33,7 +33,8 @@ public class LegacyUser {
             "u.id", "u.first_name", "u.last_name", "u.middle_name", "u.email", "u.contact_no",
             "u.gender", "u.date_of_birth", "u.nationality_id", "u.status", "u.created_on", "u.created_by",
             "u.updated_on", "u.updated_by", "u.deleted_on", "u.deleted_by", "u.is_locked", "u.locked_reason",
-            "u.user_name", "u.user_type", "u.national_id", "u.national_id_expiry", "u.last_login", "u.is_super_admin");
+            "u.user_name", "u.user_type", "u.national_id", "u.national_id_expiry", "u.last_login", "u.is_super_admin",
+            "u.passport_no", "u.passport_nationality", "u.passport_issue_date", "u.passport_expiry");
 
     public static final RowMapper<LegacyUser> ROW_MAPPER = (rs, i) -> LegacyUser.builder()
             .id(uuid(rs, "id"))
@@ -60,6 +61,10 @@ public class LegacyUser {
             .nationalIdExpiry(localDate(rs, "national_id_expiry"))
             .lastLogin(offsetDateTime(rs, "last_login"))
             .isSuperAdmin(bool(rs, "is_super_admin"))
+            .passportNo(rs.getString("passport_no"))
+            .passportNationality(rs.getString("passport_nationality"))
+            .passportIssueDate(localDate(rs, "passport_issue_date"))
+            .passportExpiry(localDate(rs, "passport_expiry"))
             .build();
 
     @ToString.Include
@@ -89,6 +94,11 @@ public class LegacyUser {
     private OffsetDateTime lastLogin;
     /** ENT_USER.is_super_admin: true means the user is a CSA. */
     private Boolean isSuperAdmin;
+    private String passportNo;
+    /** A country name, e.g. "India"; looked up in the nationality master. */
+    private String passportNationality;
+    private LocalDate passportIssueDate;
+    private LocalDate passportExpiry;
 
     /** True if the legacy user row was soft-deleted. */
     public boolean isDeleted() {
