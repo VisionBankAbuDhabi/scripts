@@ -171,13 +171,7 @@ public class UsersStep implements MigrationStep {
         }
         Map<UUID, String> userIdByRef = identities.findUserIdsByCustomerRef();
         // Only identities this migration created count: their customer_ref is a legacy user id. Others are not checked.
-        Set<UUID> legacyUserIds = users.findAllIds();
-        emailToRef = new HashMap<>();
-        identities.findEmailsByCustomerRef().forEach((ref, email) -> {
-            if (legacyUserIds.contains(ref)) {
-                emailToRef.merge(email, ref, (a, b) -> a.toString().compareTo(b.toString()) <= 0 ? a : b);
-            }
-        });
+        emailToRef = MigratedIdentities.emailIndex(identities, users);
         log.info("{} emails already have an identity created by this migration", emailToRef.size());
 
         UsersReport report = new UsersReport("Step 5 (users) summary");

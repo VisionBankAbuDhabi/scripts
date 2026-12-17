@@ -29,7 +29,9 @@ public class ConnectionCheck {
     /** The legacy tables the steps read. */
     private static final List<String> SOURCE_TABLES = List.of(
             "CUS_CUSTOMER", "ENT_USER", "ENT_USER_CUSTOMER", "ENT_USER_ACCESS_PROFILE", "ENT_USER_LIMIT",
-            "ENT_USER_LIMIT_DETAIL", "ENT_CORPORATE_LIMIT", "ENT_GLOBAL_LIMIT", "ENT_MODULE_PERMISSION", "ENT_MODULE");
+            "ENT_USER_LIMIT_DETAIL", "ENT_CORPORATE_LIMIT", "ENT_GLOBAL_LIMIT", "ENT_MODULE_PERMISSION", "ENT_MODULE",
+            "ENT_AUTHORITY_MATRIX_SCENARIO", "ENT_AUTHORITY_MATRIX_SCENARIO_CUSTOMER",
+            "ENT_AUTHORITY_MATRIX_SCENARIO_GROUP", "ENT_AUTHORITY_MATRIX_SCENARIO_USER");
 
     private final SourceDb source;
     private final List<DestinationDb> destinations;
@@ -155,6 +157,9 @@ public class ConnectionCheck {
             t.put("user_app_role", env.getProperty("migration.user-app-role.table", "user_app_role"));
             t.put("permission_unit", env.getProperty("migration.permission-unit.table", "permission_unit"));
             t.put("app_limits", env.getProperty("migration.app-limits.table", "app_limits"));
+            t.put("authority_matrix", env.getProperty("migration.authority-matrix.table", "authority_matrix"));
+            t.put("authority_matrix_scenario", env.getProperty("migration.authority-matrix-scenario.table", "authority_matrix_scenario"));
+            t.put("authority_matrix_scenario_group", env.getProperty("migration.authority-matrix-scenario-group.table", "authority_matrix_scenario_group"));
         } else {
             t.put("customer_identity", env.getProperty("migration.customer-identity.table", "customer_identity"));
             t.put("membership", env.getProperty("migration.membership.table", "membership"));

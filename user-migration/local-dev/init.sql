@@ -34,6 +34,22 @@ CREATE TABLE permission_unit (
   is_active boolean, is_deleted boolean, created_at timestamptz, created_by text,
   updated_at timestamptz, updated_by text, deleted_by text);
 
+CREATE TABLE authority_matrix (
+  id uuid PRIMARY KEY, module_id uuid NOT NULL, cif text NOT NULL,
+  is_active boolean, is_deleted boolean, created_at timestamptz, created_by text,
+  updated_at timestamptz, updated_by text, deleted_by text);
+CREATE TABLE authority_matrix_scenario (
+  id uuid PRIMARY KEY, authority_matrix_id uuid NOT NULL, min_limit numeric NOT NULL, max_limit numeric,
+  limit_currency char(3) NOT NULL, approval_hierarchy_type varchar(16), required_approvals smallint,
+  total_approval_levels smallint NOT NULL,
+  is_active boolean, is_deleted boolean, created_at timestamptz, created_by text,
+  updated_at timestamptz, updated_by text, deleted_by text);
+CREATE TABLE authority_matrix_scenario_group (
+  id uuid PRIMARY KEY, authority_matrix_scenario_id uuid NOT NULL, group_type varchar(16) NOT NULL,
+  group_ids uuid[], approval_level smallint NOT NULL,
+  is_active boolean, is_deleted boolean, created_at timestamptz, created_by text,
+  updated_at timestamptz, updated_by text, deleted_by text);
+
 -- Existing reference data, loaded from the template CSVs (what the real DB already has before the migration).
 COPY module (id, name, module_slug, is_active, is_deleted, created_at, updated_at, created_by, updated_by, deleted_by,
              module_type, is_authority_matrix_enabled, access_type, is_limit_enabled, account_types)

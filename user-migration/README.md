@@ -76,8 +76,10 @@ Always start with `--dry-run`, then run for real. Examples (step inputs are opti
 ./gradlew bootRun --args="--steps=3 --roles-file=/path/roles.csv --role-permissions-file=/path/perms.csv --dry-run"
 # 4. migrationUserRole per CIF
 ./gradlew bootRun --args="--steps=4 --cifs-file=/path/cifs.csv --dry-run"
-# 5. corporate limits, users, user limits
+# 5. corporate limits, users, user limits (also needs --nationality-file=source-of-truth/nationality-master.csv)
 ./gradlew bootRun --args="--steps=5 --cifs-file=/path/cifs.csv --module-map-file=source-of-truth/module-map.csv --dry-run"
+# 6. authority matrix (approval chains per amount band)
+./gradlew bootRun --args="--steps=6 --cifs-file=/path/cifs.csv --module-map-file=source-of-truth/module-map.csv --dry-run"
 ```
 
 Remove `--dry-run` for the real run. Or run the built jar: `java -jar build/libs/user-migration-0.0.1-SNAPSHOT.jar --steps=...`.

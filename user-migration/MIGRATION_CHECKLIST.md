@@ -80,9 +80,12 @@ Run: `--steps=5 --cifs-file=<same file as step 4> --module-map-file=<legacy-to-n
 - [ ] Verify: user count per CIF matches legacy (minus reported skips); every user has a membership and a user_app_role; unknown/duplicate CIFs and skipped users reviewed
 
 ### 6. Auth-matrix
-- [ ] Source of the auth-matrix (approval rules/levels) and its mapping to VB 2.0  `TBD`
-- [ ] Depends on users (5), roles (3, 4) and limits (2, 5)
-- [ ] Verify: matrix per CIF matches the source, approvers all exist as users
+Run: `--steps=6 --cifs-file=<same CIF file> --module-map-file=<module map>`. Needs steps 1, 3, 4 and 5 (in a dry run: in the same run).
+- [ ] Only modules with `is_authority_matrix_enabled` that map to a legacy module in the module map; others are skipped
+- [ ] Per CIF and module: one `authority_matrix`; each legacy scenario (`ENT_AUTHORITY_MATRIX_SCENARIO`, not deleted) -> one `authority_matrix_scenario` (min/max copied, USD, hierarchy SEQUENTIAL/PARALLEL -> sequential/parallel, `total_approval_levels` = `required_approvals` = number of levels with approvers)
+- [ ] Approvers -> `authority_matrix_scenario_group`, one row per level and type: ANY -> `any` (no ids); USER -> `users` with the user's new `customer_ref` (the identity they were migrated or email-linked to); ROLE -> `roles` with the CIF's `migrationUserRole` id; levels copied
+- [ ] Skipped and counted: scenarios with min and max not set (or no min), min above max, overlapping an earlier band (the new table forbids overlaps), unknown hierarchy (left empty), approver users that were not migrated
+- [ ] Verify: scenarios per CIF and module match legacy (minus reported skips); every `users` group lists real `customer_ref`s
 
 ## After the run
 

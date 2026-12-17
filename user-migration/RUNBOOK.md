@@ -29,9 +29,9 @@ Tick every box. If one is missing, stop and ask the migration owner.
   | File | Used by step |
   |---|---|
   | `modules.csv` (or `modules-template.csv`) | 1 |
-  | `module-map.csv` | 2 and 5 |
+  | `module-map.csv` | 2, 5 and 6 |
   | `roles.csv` and `role-permissions.csv` (or the `-template` versions) | 3 |
-  | `cifs.csv` (or `cifs-template.csv`) | 4 and 5 |
+  | `cifs.csv` (or `cifs-template.csv`) | 4, 5 and 6 |
   | `nationality-master.csv` | 5 |
 
   Ask the owner to confirm these are the **final** files, not examples. The `cifs` file in particular must list
@@ -111,7 +111,7 @@ If you see `FAIL`, **stop** and go to *"If something goes wrong"* at the bottom.
    - `NEXT`: the one you must do now
    - `locked`: cannot be done yet, you must finish the earlier steps first
    - `done`: finished
-   - `not built yet`: ignore it
+   - `not built yet`: ignore it (no step is in this state now)
 2. Type the number of the step marked `NEXT` and press Enter.
 3. It shows the files it will read. Check and type `y`.
 4. It asks you to type `yes` (the full word). This is the point of no return for that step: it writes into the new
@@ -134,7 +134,7 @@ update the same rows), but tell the owner exactly which step you had reached.
 3. Default roles and permissions.
 4. A standard role for every customer (CIF).
 5. Users, their roles, permissions and limits.
-6. Not built yet, skipped.
+6. Authority matrix: the approval chains per amount band.
 
 ---
 

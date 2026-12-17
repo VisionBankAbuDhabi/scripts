@@ -17,6 +17,21 @@ public class LegacyUserRepository {
         this.db = db;
     }
 
+    /** Emails (as stored, may be null) of the given legacy users; users that do not exist are absent. */
+    public java.util.Map<UUID, String> findEmailsByIds(java.util.Collection<UUID> ids) {
+        java.util.Map<UUID, String> out = new java.util.HashMap<>();
+        List<UUID> all = new java.util.ArrayList<>(ids);
+        for (int from = 0; from < all.size(); from += 500) {
+            List<UUID> chunk = all.subList(from, Math.min(from + 500, all.size()));
+            String marks = String.join(", ", java.util.Collections.nCopies(chunk.size(), "CAST(? AS uniqueidentifier)"));
+            db.query("SELECT id, email FROM " + LegacyUser.TABLE + " WHERE id IN (" + marks + ")", (rs, i) -> {
+                out.put(UUID.fromString(rs.getString("id")), rs.getString("email"));
+                return null;
+            }, chunk.stream().map(UUID::toString).toArray());
+        }
+        return out;
+    }
+
     /** Ids of every legacy user (read only). Used to tell identities created by this migration from other ones. */
     public java.util.Set<UUID> findAllIds() {
         return new java.util.HashSet<>(db.query("SELECT id FROM " + LegacyUser.TABLE,

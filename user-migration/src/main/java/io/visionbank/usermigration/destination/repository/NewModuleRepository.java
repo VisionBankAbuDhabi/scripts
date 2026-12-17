@@ -74,6 +74,21 @@ public class NewModuleRepository {
         return new ArrayList<>(out.values());
     }
 
+    /** Ids of live and active modules that have the authority matrix switched on (is_authority_matrix_enabled). */
+    public Set<UUID> findAuthorityMatrixEnabledIds() {
+        Set<UUID> out = new HashSet<>(db.query("SELECT id FROM " + table
+                + " WHERE is_active = true AND is_deleted = false AND is_authority_matrix_enabled = true",
+                (rs, i) -> rs.getObject(1, UUID.class)));
+        pending().forEach((id, m) -> {
+            if (live(m) && Boolean.TRUE.equals(m.getIsAuthorityMatrixEnabled())) {
+                out.add(id);
+            } else {
+                out.remove(id);
+            }
+        });
+        return out;
+    }
+
     /** Module ids by lower-case module_slug (modules without a slug are skipped). */
     public Map<String, UUID> findIdsBySlug() {
         Map<String, UUID> out = new HashMap<>();

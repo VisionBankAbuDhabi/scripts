@@ -42,6 +42,15 @@ public class NewCustomerIdentityRepository {
             }
             return null;
         });
+        // In a dry run, identities written earlier in the same run exist only in memory (see DestinationDb).
+        Map<UUID, NewCustomerIdentity> pending = db.dryRunRows(table);
+        pending.forEach((ref, identity) -> {
+            if (identity.getEmail() == null || identity.getEmail().isBlank()) {
+                out.remove(ref);
+            } else {
+                out.put(ref, identity.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        });
         return out;
     }
 
@@ -52,6 +61,8 @@ public class NewCustomerIdentityRepository {
             out.put(rs.getObject(1, UUID.class), rs.getString(2));
             return null;
         });
+        Map<UUID, NewCustomerIdentity> pending = db.dryRunRows(table);
+        pending.forEach((ref, identity) -> out.put(ref, identity.getUserId()));
         return out;
     }
 
@@ -78,6 +89,7 @@ public class NewCustomerIdentityRepository {
     }
 
     public void upsertAll(List<NewCustomerIdentity> rows) {
+        rows.forEach(r -> db.rememberDryRunRow(table, r.getCustomerRef(), r));
         String sql = "INSERT INTO " + table + " (customer_ref, user_handle, user_id, email, full_name, mobile_e164, "
                 + "status, created_at, updated_at, email_verified_at, phone_verified_at, last_login_at, "
                 + "previous_login_at, first_name, last_name, gender, document_number, national_id_number, "

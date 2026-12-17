@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: file-management-preprod
+  main:
+    web-application-type: none
+
+preprod:
+  # DESTINATION: pre-prod file-management Postgres DB (file_schemas, pdf_templates). Data writes only.
+  file-management:
+    datasource:
+      jdbc-url: ${FILE_MANAGEMENT_DB_URL}
+      username: ${FILE_MANAGEMENT_DB_USERNAME}
+      password: ${FILE_MANAGEMENT_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      maximum-pool-size: 2
