@@ -17,6 +17,12 @@ public class LegacyUserRepository {
         this.db = db;
     }
 
+    /** Ids of every legacy user (read only). Used to tell identities created by this migration from other ones. */
+    public java.util.Set<UUID> findAllIds() {
+        return new java.util.HashSet<>(db.query("SELECT id FROM " + LegacyUser.TABLE,
+                (rs, i) -> UUID.fromString(rs.getString("id"))));
+    }
+
     /** Distinct users of one customer; soft-deleted ones are included (the mapping decides what to do). */
     public List<LegacyUser> findByCustomerId(UUID customerId) {
         return db.query("SELECT DISTINCT " + LegacyUser.COLUMNS + " FROM " + LegacyUser.TABLE + " u "

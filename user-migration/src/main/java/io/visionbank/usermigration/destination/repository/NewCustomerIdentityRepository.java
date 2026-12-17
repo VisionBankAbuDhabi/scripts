@@ -32,6 +32,19 @@ public class NewCustomerIdentityRepository {
         this.sequence = BaseColumns.requireTable(sequence);
     }
 
+    /** Existing identities with an email: lower-cased, trimmed email by customer_ref. */
+    public Map<UUID, String> findEmailsByCustomerRef() {
+        Map<UUID, String> out = new HashMap<>();
+        db.query("SELECT customer_ref, email FROM " + table + " WHERE email IS NOT NULL", (rs, i) -> {
+            String email = rs.getString(2).trim().toLowerCase(java.util.Locale.ROOT);
+            if (!email.isEmpty()) {
+                out.put(rs.getObject(1, UUID.class), email);
+            }
+            return null;
+        });
+        return out;
+    }
+
     /** Existing identities: user_id by customer_ref. */
     public Map<UUID, String> findUserIdsByCustomerRef() {
         Map<UUID, String> out = new HashMap<>();

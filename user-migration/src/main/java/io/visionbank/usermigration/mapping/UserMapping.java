@@ -116,6 +116,11 @@ public final class UserMapping {
         return name == null ? null : nationalities.get(name);
     }
 
+    /** The email as stored and compared: trimmed and lower-cased; null when the user has none. */
+    public static String normalisedEmail(LegacyUser u) {
+        return blank(u.getEmail()) ? null : u.getEmail().trim().toLowerCase(Locale.ROOT);
+    }
+
     public static NewCustomerIdentity identity(LegacyUser u, UUID customerRef, byte[] userHandle, String userId,
                                                Map<String, String> nationalities) {
         // Passport details, when the legacy user has them, are the document: number (also the national id number),
@@ -127,7 +132,7 @@ public final class UserMapping {
                 .customerRef(customerRef)
                 .userHandle(userHandle)
                 .userId(userId)
-                .email(blank(u.getEmail()) ? null : u.getEmail().trim().toLowerCase(Locale.ROOT))
+                .email(normalisedEmail(u))
                 .fullName(fullName(u))
                 .mobileE164(mobileE164(u.getContactNo()))
                 .status(identityStatus(u))

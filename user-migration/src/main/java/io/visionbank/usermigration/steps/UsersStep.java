@@ -81,6 +81,12 @@ public class UsersStep implements MigrationStep {
     /** Country name (upper case) -> countryId, loaded from {@code --nationality-file} at the start of a run. */
     private Map<String, String> nationalities = Map.of();
 
+    /**
+     * Email (lower case) -> customer_ref of the identity already created by this migration (earlier CIFs, earlier runs,
+     * or earlier in this run). A later user with the same email is linked to it instead of getting a new identity.
+     */
+    private Map<String, UUID> emailToRef = new HashMap<>();
+
     private final LegacyCustomerLookup customers;
     private final LegacyUserRepository users;
     private final LegacyUserCustomerRepository links;
@@ -164,6 +170,15 @@ public class UsersStep implements MigrationStep {
             throw new IllegalStateException("No live and active modules found. Run step 1 first.");
         }
         Map<UUID, String> userIdByRef = identities.findUserIdsByCustomerRef();
+        // Only identities this migration created count: their customer_ref is a legacy user id. Others are not checked.
+        Set<UUID> legacyUserIds = users.findAllIds();
+        emailToRef = new HashMap<>();
+        identities.findEmailsByCustomerRef().forEach((ref, email) -> {
+            if (legacyUserIds.contains(ref)) {
+                emailToRef.merge(email, ref, (a, b) -> a.toString().compareTo(b.toString()) <= 0 ? a : b);
+            }
+        });
+        log.info("{} emails already have an identity created by this migration", emailToRef.size());
 
         UsersReport report = new UsersReport("Step 5 (users) summary");
         Set<UUID> migratedRefs = new HashSet<>();
@@ -209,7 +224,15 @@ public class UsersStep implements MigrationStep {
         List<NewUserAppRole> newUserAppRoles = new ArrayList<>();
         List<NewPermissionUnit> newPermissionUnits = new ArrayList<>();
 
-        for (Map.Entry<UUID, LegacyUserCustomer> entry : linkByUser.entrySet()) {
+        // Oldest legacy user first (then by id), so which user "owns" a repeated email is the same on every run.
+        List<Map.Entry<UUID, LegacyUserCustomer>> ordered = new ArrayList<>(linkByUser.entrySet());
+        ordered.sort(java.util.Comparator
+                .comparing((Map.Entry<UUID, LegacyUserCustomer> e) -> usersById.get(e.getKey()) == null ? null
+                        : usersById.get(e.getKey()).getCreatedOn(), java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .thenComparing(e -> e.getKey().toString()));
+        Set<UUID> refsInThisCif = new HashSet<>();
+
+        for (Map.Entry<UUID, LegacyUserCustomer> entry : ordered) {
             LegacyUser user = usersById.get(entry.getKey());
             LegacyUserCustomer link = entry.getValue();
             if (user == null) {
@@ -223,25 +246,49 @@ public class UsersStep implements MigrationStep {
                 continue;
             }
 
-            UUID ref = UserMapping.customerRef(user.getId());
-            boolean firstTimeSeen = migratedRefs.add(ref);
+            UUID ownRef = UserMapping.customerRef(user.getId());
+            String email = UserMapping.normalisedEmail(user);
+            // Same email as an identity this migration already created (any CIF): no new identity, only a membership.
+            UUID ref = ownRef;
+            boolean linkedByEmail = false;
+            if (email != null && !userIdByRef.containsKey(ownRef)) {
+                UUID existing = emailToRef.get(email);
+                if (existing != null && userIdByRef.get(existing) != null) {
+                    ref = existing;
+                    linkedByEmail = true;
+                }
+            }
+            if (!refsInThisCif.add(ref)) {
+                // Two legacy users of this CIF share an email: one membership per (cif, customer) only; the second is ignored.
+                report.count("repeated email within the same cif (second user ignored)");
+                continue;
+            }
+            boolean firstTimeSeen = !linkedByEmail && migratedRefs.add(ref);
             String userId = userIdByRef.get(ref);
             if (userId == null) {
                 userId = identities.nextUserId();
                 userIdByRef.put(ref, userId);
                 report.count("identities new");
+            } else if (linkedByEmail) {
+                report.count("linked to an existing identity by email (no new identity)");
             } else if (firstTimeSeen) {
                 report.count("identities already present (updated)");
             }
             boolean csa = Boolean.TRUE.equals(user.getIsSuperAdmin());
 
-            if (user.getPassportNationality() != null && !user.getPassportNationality().isBlank()
-                    && UserMapping.passportNationalityId(user, nationalities) == null) {
-                report.count("passport nationality not in the nationality master (nationality left empty)");
+            NewCustomerIdentity identity = null;
+            if (!linkedByEmail) {
+                if (user.getPassportNationality() != null && !user.getPassportNationality().isBlank()
+                        && UserMapping.passportNationalityId(user, nationalities) == null) {
+                    report.count("passport nationality not in the nationality master (nationality left empty)");
+                }
+                identity = UserMapping.identity(user, ref, newHandle(), userId, nationalities);
+                newIdentities.add(identity);
+                if (email != null) {
+                    emailToRef.putIfAbsent(email, ref);
+                }
             }
-            NewCustomerIdentity identity = UserMapping.identity(user, ref, newHandle(), userId, nationalities);
             NewMembership membership = UserMapping.membership(cif, ref, userId, user, link, csa);
-            newIdentities.add(identity);
             newMemberships.add(membership);
             report.count("memberships " + membership.getState());
             if (csa) {
