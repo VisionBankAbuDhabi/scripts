@@ -195,10 +195,14 @@ public class LoadRunner implements ApplicationRunner {
             for (Map<String, Object> row : data.get(t.getTable())) {
                 if (existing.get(t.getTable()).contains(key(t, row))) {
                     present++;
-                    log.info("  skip (already present) {} {}", t.getTable(), key(t, row));
+                    if (!dryRun) {
+                        log.info("  skip (already present) {} {}", t.getTable(), key(t, row));
+                    }
                 } else {
                     toInsert.add(row);
-                    log.info("  insert {} {}", t.getTable(), key(t, row));
+                    if (!dryRun) {
+                        log.info("  insert {} {}", t.getTable(), key(t, row));
+                    }
                 }
             }
             if (out != null) {

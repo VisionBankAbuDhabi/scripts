@@ -78,7 +78,7 @@ public class DestinationDb {
     public int update(String sql, Object... args) {
         SqlGuard.requireDataWriteOnly(sql);
         if (dryRun) {
-            log.info("[dry-run][{}] skipped write: {}", name, sql);
+            log.debug("[dry-run][{}] skipped write: {}", name, sql);
             return 0;
         }
         return jdbc.update(sql, args);
@@ -87,7 +87,7 @@ public class DestinationDb {
     public int[] batchUpdate(String sql, List<Object[]> batchArgs) {
         SqlGuard.requireDataWriteOnly(sql);
         if (dryRun) {
-            log.info("[dry-run][{}] skipped batch write of {} rows: {}", name, batchArgs.size(), sql);
+            log.debug("[dry-run][{}] skipped batch write of {} rows: {}", name, batchArgs.size(), sql);
             if (dryRunSink != null) {
                 dryRunSink.record(name, sql, batchArgs);
             }

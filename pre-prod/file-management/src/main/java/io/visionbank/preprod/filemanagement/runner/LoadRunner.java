@@ -61,6 +61,8 @@ public class LoadRunner implements ApplicationRunner {
 
     /** --dry-run-dir=<folder> for the dry-run CSV files; default dry-run-output/<timestamp>. */
     private Path dryRunDir;
+    /** Per-row "skip"/"insert" lines: only in a real run (a dry run puts the rows in the CSV files instead). */
+    private boolean perRowLogs = true;
 
     private final DestinationDb db;
     private final FileSchemaCsvReader schemaReader;
@@ -177,6 +179,7 @@ public class LoadRunner implements ApplicationRunner {
     // ---- load --------------------------------------------------------------------------------------------
 
     private void load(boolean dryRun, Path schemasCsv, Path templatesCsv) {
+        perRowLogs = !dryRun;
         // Read and validate both files first, so a bad file stops the run before anything is written.
         List<FileSchemaRow> schemas = schemaReader.read(schemasCsv);
         List<PdfTemplateRow> templates = templateReader.read(templatesCsv);
@@ -256,7 +259,9 @@ public class LoadRunner implements ApplicationRunner {
 
     private Outcome classify(UUID id, String name, Map<UUID, String> byId, Map<String, UUID> byName) {
         if (byId.containsKey(id)) {
-            log.info("  skip (id already present): {} {}", id, name);
+            if (perRowLogs) {
+                log.info("  skip (id already present): {} {}", id, name);
+            }
             return Outcome.PRESENT;
         }
         UUID other = byName.get(name);
@@ -265,7 +270,9 @@ public class LoadRunner implements ApplicationRunner {
                     name, other, id);
             return Outcome.NAME_CONFLICT;
         }
-        log.info("  {}: {} {}", "insert", id, name);
+        if (perRowLogs) {
+            log.info("  {}: {} {}", "insert", id, name);
+        }
         return Outcome.NEW;
     }
 
