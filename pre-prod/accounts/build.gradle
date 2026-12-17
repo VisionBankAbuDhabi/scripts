@@ -1,0 +1,40 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.8'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'io.visionbank'
+version = '0.0.1-SNAPSHOT'
+description = 'Pre-prod: loads the accounts DB table gl_code_config from CSV as-is'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Spring Boot without web/JPA: we only need the DataSource, JdbcTemplate and config binding.
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.apache.commons:commons-csv:1.12.0'
+
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+}
+
+// The app asks "Are you sure ... [y/N]" on stdin; bootRun does not forward the terminal's stdin by default.
+tasks.named('bootRun') {
+	standardInput = System.in
+}

@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: accounts-preprod
+  main:
+    web-application-type: none
+
+preprod:
+  # DESTINATION: pre-prod ACCOUNTS Postgres DB (gl_code_config). Data writes only.
+  accounts:
+    datasource:
+      jdbc-url: ${ACCOUNTS_DB_URL}
+      username: ${ACCOUNTS_DB_USERNAME}
+      password: ${ACCOUNTS_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      maximum-pool-size: 2
