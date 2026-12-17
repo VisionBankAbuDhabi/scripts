@@ -205,12 +205,14 @@ public class MigrationRunner implements ApplicationRunner {
             if (args.containsOption(o.getName()) || extra.containsKey(o.getName())) {
                 continue;
             }
-            Path file = Stream.of(".csv", ".xlsx").map(ext -> SAMPLES.resolve(o.getSampleName() + ext))
+            Path file = Stream.of(o.getSampleName() + ".csv", o.getSampleName() + ".xlsx",
+                            o.getSampleName() + "-template.csv", o.getSampleName() + "-template.xlsx")
+                    .map(SAMPLES::resolve)
                     .filter(Files::isRegularFile).findFirst().orElse(null);
             if (file == null) {
                 if (o.isRequired()) {
                     System.out.println("Step " + step.order() + " needs " + SAMPLES.resolve(o.getSampleName() + ".csv")
-                            + " (or .xlsx): " + o.getDescription() + ". Put it there and choose again.");
+                            + " (or -template.csv / .xlsx): " + o.getDescription() + ". Put it there and choose again.");
                     return false;
                 }
                 System.out.println("Step " + step.order() + ": optional " + SAMPLES.resolve(o.getSampleName() + ".csv")

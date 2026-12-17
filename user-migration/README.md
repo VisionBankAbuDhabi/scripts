@@ -59,7 +59,7 @@ Run it with no `--steps` and it asks what to do. Use the jar or `--console=plain
  0) Exit
 ```
 
-In the menu the input files are not typed: they are always read from `samples/` by fixed name (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, as `.csv` or `.xlsx`). The step shows the files it found and asks `[Y/n]`; a missing required file sends you back to the menu. Copy the `*-template.csv` files there as a starting point.
+In the menu the input files are not typed: they are always read from `samples/` by fixed name (`modules`, `module-map`, `roles`, `role-permissions`, `cifs`, as `.csv` or `.xlsx`, or the same name with `-template`, e.g. `cifs-template.csv`; the plain name wins if both exist). The step shows the files it found and asks `[Y/n]`; a missing required file sends you back to the menu. Copy the `*-template.csv` files there as a starting point.
 
 Options 1 and 2 report the connection (database, login, server version), read access to every legacy table used, INSERT/UPDATE access on every destination table and USAGE on the user-id sequence. Option 3 asks which steps to run and for their input files. Option 4 opens a sub-menu with one entry per step, done strictly in order: only the next unfinished step can be started (later ones show as locked), each step asks for its own input files and a typed `yes`, and a failed step stays the next one. Progress is tracked for the current session only; steps are idempotent, so after a restart you can redo earlier ones. Before **any** run, from the menu or the command line, both databases are checked again and the run is refused if a check fails or a login is over-privileged. `--check-connections` runs only the checks.
 
